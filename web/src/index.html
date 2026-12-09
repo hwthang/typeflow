@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Typeflow - English Typing Practice</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice English vocabulary and typing speed with topic-based typing tests.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Áp dụng theme đã lưu trước khi Angular khởi động để tránh nháy sai màu.
+    try {
+      var saved = JSON.parse(localStorage.getItem('typeflow.settings.v1'));
+      if (saved && saved.theme === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

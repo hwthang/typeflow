@@ -1,0 +1,29 @@
+# Mọi thư mục bắt đầu bằng dấu chấm (.claude, .vscode, .angular, .idea, .history, ...).
+# Chỉ áp dụng cho thư mục; file như .editorconfig, .prettierrc, .postcssrc.json vẫn được theo dõi.
+.*/
+
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build output
+dist/
+/web/tmp
+/web/out-tsc
+/web/bazel-out
+/web/coverage
+/web/typings
+/web/connect.lock
+/web/libpeerconnection.log
+testem.log
+__screenshots__/
+
+# Editors
+*.launch
+*.sublime-workspace
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db

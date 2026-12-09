@@ -1,0 +1,27 @@
+{
+  "topicId": "daily-conversation",
+  "topicName": "Daily Conversations",
+  "description": "Short phrases for everyday situations.",
+  "items": [
+    {"id":"daily-001","word":"nice to meet you","meaning":"Rất vui được gặp bạn","partOfSpeech":"phrase","examples":[{"en":"Hello, I am Anna. Nice to meet you."}]},
+    {"id":"daily-002","word":"how are you doing","meaning":"Bạn dạo này thế nào","partOfSpeech":"phrase","examples":[{"en":"Hi Tom, how are you doing?"}]},
+    {"id":"daily-003","word":"see you later","meaning":"Hẹn gặp lại sau","partOfSpeech":"phrase","examples":[{"en":"I have to go now, see you later."}]},
+    {"id":"daily-004","word":"thank you very much","meaning":"Cảm ơn bạn rất nhiều","partOfSpeech":"phrase","examples":[{"en":"Thank you very much for your help."}]},
+    {"id":"daily-005","word":"excuse me","meaning":"Xin lỗi (để hỏi hoặc đi qua)","partOfSpeech":"phrase","examples":[{"en":"Excuse me, is this seat free?"}]},
+    {"id":"daily-006","word":"i would like a coffee","meaning":"Tôi muốn một ly cà phê","partOfSpeech":"phrase","examples":[{"en":"Good morning, I would like a coffee please."}]},
+    {"id":"daily-007","word":"could you help me","meaning":"Bạn có thể giúp tôi không","partOfSpeech":"phrase","examples":[{"en":"Could you help me find the station?"}]},
+    {"id":"daily-008","word":"what time is it","meaning":"Mấy giờ rồi","partOfSpeech":"phrase","examples":[{"en":"Sorry, what time is it now?"}]},
+    {"id":"daily-009","word":"let me think about it","meaning":"Để tôi suy nghĩ thêm","partOfSpeech":"phrase","examples":[{"en":"That is a big decision, let me think about it."}]},
+    {"id":"daily-010","word":"have a great day","meaning":"Chúc bạn một ngày tốt lành","partOfSpeech":"phrase","examples":[{"en":"Thanks for visiting, have a great day."}]},
+    {"id":"daily-011","word":"i am sorry about that","meaning":"Tôi xin lỗi về chuyện đó","partOfSpeech":"phrase","examples":[{"en":"I am sorry about that, it was my mistake."}]},
+    {"id":"daily-012","word":"where is the station","meaning":"Nhà ga ở đâu","partOfSpeech":"phrase","examples":[{"en":"Excuse me, where is the station?"}]},
+    {"id":"daily-013","word":"that sounds good","meaning":"Nghe hay đấy","partOfSpeech":"phrase","examples":[{"en":"Dinner at seven? That sounds good."}]},
+    {"id":"daily-014","word":"i do not understand","meaning":"Tôi không hiểu","partOfSpeech":"phrase","examples":[{"en":"I do not understand this word."}]},
+    {"id":"daily-015","word":"could you repeat that","meaning":"Bạn nhắc lại được không","partOfSpeech":"phrase","examples":[{"en":"Could you repeat that more slowly?"}]},
+    {"id":"daily-016","word":"take your time","meaning":"Cứ từ từ","partOfSpeech":"phrase","examples":[{"en":"There is no rush, take your time."}]},
+    {"id":"daily-017","word":"how much is this","meaning":"Cái này giá bao nhiêu","partOfSpeech":"phrase","examples":[{"en":"I like this shirt, how much is this?"}]},
+    {"id":"daily-018","word":"no problem at all","meaning":"Không có gì đâu","partOfSpeech":"phrase","examples":[{"en":"Thanks for waiting. No problem at all."}]},
+    {"id":"daily-019","word":"good luck with that","meaning":"Chúc bạn may mắn","partOfSpeech":"phrase","examples":[{"en":"You have an interview today, good luck with that."}]},
+    {"id":"daily-020","word":"it is nice weather today","meaning":"Hôm nay thời tiết đẹp","partOfSpeech":"phrase","examples":[{"en":"It is nice weather today, let us go outside."}]}
+  ]
+}

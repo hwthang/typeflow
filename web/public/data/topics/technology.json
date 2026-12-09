@@ -1,0 +1,27 @@
+{
+  "topicId": "technology",
+  "topicName": "Technology",
+  "description": "General technology vocabulary.",
+  "items": [
+    {"id":"tech-001","word":"network","meaning":"Mạng","partOfSpeech":"noun","examples":[{"en":"The office network is very fast."}]},
+    {"id":"tech-002","word":"hardware","meaning":"Phần cứng","partOfSpeech":"noun","examples":[{"en":"Upgrading the hardware improved performance."}]},
+    {"id":"tech-003","word":"software","meaning":"Phần mềm","partOfSpeech":"noun","examples":[{"en":"This software is free to download."}]},
+    {"id":"tech-004","word":"bandwidth","meaning":"Băng thông","partOfSpeech":"noun","examples":[{"en":"Video calls need a lot of bandwidth."}]},
+    {"id":"tech-005","word":"wireless","meaning":"Không dây","partOfSpeech":"adjective","examples":[{"en":"I prefer a wireless keyboard."}]},
+    {"id":"tech-006","word":"processor","meaning":"Bộ xử lý","partOfSpeech":"noun","examples":[{"en":"The processor handles all calculations."}]},
+    {"id":"tech-007","word":"browser","meaning":"Trình duyệt","partOfSpeech":"noun","examples":[{"en":"Open the page in your browser."}]},
+    {"id":"tech-008","word":"download","meaning":"Tải xuống","partOfSpeech":"verb","examples":[{"en":"You can download the file for free."}]},
+    {"id":"tech-009","word":"upload","meaning":"Tải lên","partOfSpeech":"verb","examples":[{"en":"Please upload your photo to the website."}]},
+    {"id":"tech-010","word":"storage","meaning":"Bộ nhớ lưu trữ","partOfSpeech":"noun","examples":[{"en":"My phone is running out of storage."}]},
+    {"id":"tech-011","word":"platform","meaning":"Nền tảng","partOfSpeech":"noun","examples":[{"en":"The platform supports many languages."}]},
+    {"id":"tech-012","word":"sensor","meaning":"Cảm biến","partOfSpeech":"noun","examples":[{"en":"A sensor measures the room temperature."}]},
+    {"id":"tech-013","word":"display","meaning":"Màn hình hiển thị","partOfSpeech":"noun","examples":[{"en":"The display is bright and sharp."}]},
+    {"id":"tech-014","word":"battery","meaning":"Pin","partOfSpeech":"noun","examples":[{"en":"The battery lasts all day."}]},
+    {"id":"tech-015","word":"keyboard","meaning":"Bàn phím","partOfSpeech":"noun","examples":[{"en":"A good keyboard makes typing easier."}]},
+    {"id":"tech-016","word":"innovation","meaning":"Sự đổi mới","partOfSpeech":"noun","examples":[{"en":"Innovation drives the technology industry."}]},
+    {"id":"tech-017","word":"automation","meaning":"Tự động hóa","partOfSpeech":"noun","examples":[{"en":"Automation saves time on repetitive tasks."}]},
+    {"id":"tech-018","word":"connection","meaning":"Kết nối","partOfSpeech":"noun","examples":[{"en":"The connection dropped during the meeting."}]},
+    {"id":"tech-019","word":"device","meaning":"Thiết bị","partOfSpeech":"noun","examples":[{"en":"Each device needs its own charger."}]},
+    {"id":"tech-020","word":"internet","meaning":"Mạng internet","partOfSpeech":"noun","examples":[{"en":"Most people use the internet every day."}]}
+  ]
+}

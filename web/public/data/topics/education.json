@@ -1,0 +1,28 @@
+{
+  "topicId": "education",
+  "topicName": "Education",
+  "description": "Vocabulary for school and university life.",
+  "items": [
+    {"id":"edu-001","word":"curriculum","meaning":"Chương trình học","partOfSpeech":"noun","examples":[{"en":"The curriculum includes science and art."}]},
+    {"id":"edu-002","word":"lecture","meaning":"Bài giảng","partOfSpeech":"noun","examples":[{"en":"The lecture starts at nine o'clock."}]},
+    {"id":"edu-003","word":"assignment","meaning":"Bài tập","partOfSpeech":"noun","examples":[{"en":"Finish the assignment before class."}]},
+    {"id":"edu-004","word":"scholarship","meaning":"Học bổng","partOfSpeech":"noun","examples":[{"en":"She won a scholarship to study abroad."}]},
+    {"id":"edu-005","word":"semester","meaning":"Học kỳ","partOfSpeech":"noun","examples":[{"en":"The new semester begins in September."}]},
+    {"id":"edu-006","word":"graduate","meaning":"Tốt nghiệp","partOfSpeech":"verb","examples":[{"en":"He will graduate next summer."}]},
+    {"id":"edu-007","word":"research","meaning":"Nghiên cứu","partOfSpeech":"noun","examples":[{"en":"Her research focuses on climate change."}]},
+    {"id":"edu-008","word":"textbook","meaning":"Sách giáo khoa","partOfSpeech":"noun","examples":[{"en":"Open your textbook to page twenty."}]},
+    {"id":"edu-009","word":"tutor","meaning":"Gia sư","partOfSpeech":"noun","examples":[{"en":"A tutor helps me with math."}]},
+    {"id":"edu-010","word":"examination","meaning":"Kỳ thi","partOfSpeech":"noun","examples":[{"en":"The examination covers the whole book."}]},
+    {"id":"edu-011","word":"homework","meaning":"Bài tập về nhà","partOfSpeech":"noun","examples":[{"en":"I do my homework after dinner."}]},
+    {"id":"edu-012","word":"knowledge","meaning":"Kiến thức","partOfSpeech":"noun","examples":[{"en":"Knowledge grows when you practice."}]},
+    {"id":"edu-013","word":"discipline","meaning":"Kỷ luật","partOfSpeech":"noun","examples":[{"en":"Learning a language takes discipline."}]},
+    {"id":"edu-014","word":"classroom","meaning":"Lớp học","partOfSpeech":"noun","examples":[{"en":"The classroom is quiet and bright."}]},
+    {"id":"edu-015","word":"diploma","meaning":"Bằng tốt nghiệp","partOfSpeech":"noun","examples":[{"en":"He received his diploma in June."}]},
+    {"id":"edu-016","word":"seminar","meaning":"Hội thảo chuyên đề","partOfSpeech":"noun","examples":[{"en":"We attended a seminar on writing."}]},
+    {"id":"edu-017","word":"literacy","meaning":"Khả năng đọc viết","partOfSpeech":"noun","examples":[{"en":"Literacy is the base of all learning."}]},
+    {"id":"edu-018","word":"vocabulary","meaning":"Từ vựng","partOfSpeech":"noun","examples":[{"en":"Reading daily builds your vocabulary."}]},
+    {"id":"edu-019","word":"thesis","meaning":"Luận văn","partOfSpeech":"noun","examples":[{"en":"She is writing her thesis this year."}]},
+    {"id":"edu-020","word":"attendance","meaning":"Sự có mặt","partOfSpeech":"noun","examples":[{"en":"Attendance is required for every lesson."}]},
+    {"id":"edu-021","word":"distance learning","meaning":"Học từ xa","partOfSpeech":"noun","ipa":"/ˈdɪstəns ˈlɜːnɪŋ/","usage":"danh từ không đếm được; through/by + distance learning","examples":[{"en":"Distance learning allows nurses to study while they work.","vi":"Học từ xa cho phép điều dưỡng vừa đi làm vừa học.","ipa":"/ˈdɪstəns ˈlɜːnɪŋ əˈlaʊz ˈnɜːsɪz tə ˈstʌdi waɪl ðeɪ wɜːk/"},{"en":"She completed her degree through distance learning.","vi":"Cô hoàn thành bằng đại học bằng hình thức học từ xa.","ipa":"/ʃi kəmˈpliːtɪd hə dɪˈɡriː θruː ˈdɪstəns ˈlɜːnɪŋ/"}]}
+  ]
+}

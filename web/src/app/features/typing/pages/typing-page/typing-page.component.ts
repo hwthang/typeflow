@@ -1,0 +1,358 @@
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { KeyboardService } from '../../../../core/services/keyboard.service';
+import { StorageService } from '../../../../core/services/storage.service';
+import { SettingsPanelComponent } from '../../components/settings-panel/settings-panel.component';
+import {
+  TopicOption,
+  TypingConfigComponent,
+} from '../../components/typing-config/typing-config.component';
+import { TypingAreaComponent } from '../../components/typing-area/typing-area.component';
+import { TypingHeaderComponent } from '../../components/typing-header/typing-header.component';
+import { TypingResultsComponent } from '../../components/typing-results/typing-results.component';
+import { TypingStatsComponent } from '../../components/typing-stats/typing-stats.component';
+import { ContentError } from '../../models/learning-content.model';
+import { ThemeName, TypingMode, TypingSettings } from '../../models/typing-settings.model';
+import { ContentGeneratorService } from '../../services/content-generator.service';
+import { TypingEngineService } from '../../services/typing-engine.service';
+
+/** Trang chính: điều phối cấu hình, engine, phím tắt và các khu vực giao diện. */
+@Component({
+  selector: 'app-typing-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TypingHeaderComponent,
+    TypingConfigComponent,
+    TypingStatsComponent,
+    TypingAreaComponent,
+    TypingResultsComponent,
+    SettingsPanelComponent,
+  ],
+  host: { '(document:keydown)': 'onDocumentKeydown($event)' },
+  template: `
+    <div class="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-6 sm:px-8">
+      <app-typing-header
+        [mode]="settings().mode"
+        [theme]="settings().theme"
+        (modeChange)="selectMode($event)"
+        (themeToggle)="setTheme(settings().theme === 'dark' ? 'light' : 'dark')"
+        (settingsOpen)="openSettings()"
+      />
+
+      <main class="flex flex-1 flex-col justify-center gap-8 py-8">
+        <h1 class="sr-only">English Typing Practice</h1>
+
+        @if (loadStatus() === 'loading' || loadStatus() === 'idle') {
+          <p class="text-center text-sub" role="status">Loading vocabulary…</p>
+        } @else if (loadStatus() === 'error') {
+          <div class="flex flex-col items-center gap-3 text-center" role="alert">
+            <p class="text-error">Could not load the vocabulary files.</p>
+            @for (issue of loadIssues(); track issue) {
+              <p class="text-sm text-sub">{{ issue }}</p>
+            }
+            <button type="button" class="tf-btn tf-btn-primary" (click)="loadTopics()">
+              Try again
+            </button>
+          </div>
+        } @else {
+          @if (engine.state() !== 'completed') {
+            <app-typing-config
+              [mode]="settings().mode"
+              [topics]="topicOptions()"
+              [topicId]="settings().topicId"
+              [durationSeconds]="settings().durationSeconds"
+              [dimmed]="engine.state() === 'running'"
+              (topicChange)="selectTopic($event)"
+              (durationChange)="selectDuration($event)"
+              (restart)="restart()"
+            />
+          }
+
+          @if (loadIssues().length > 0) {
+            <p class="text-center text-sm text-error" role="status">
+              Some topics could not be loaded: {{ loadIssues().join(' ') }}
+            </p>
+          }
+
+          @if (errorMessage(); as message) {
+            <div class="flex flex-col items-center gap-3 text-center" role="alert">
+              <p class="text-error">{{ message }}</p>
+              <button type="button" class="tf-btn tf-btn-primary" (click)="restart()">
+                Try again
+              </button>
+            </div>
+          } @else if (engine.content(); as content) {
+            @if (engine.state() === 'completed' && engine.result(); as result) {
+              <app-typing-results
+                [result]="result"
+                (restartSame)="restart()"
+                (newRandomTest)="startNewRandomTest()"
+                (selectAnotherTopic)="chooseAnotherTopic()"
+                (changeDuration)="changeDuration()"
+                (backToConfiguration)="restart(false)"
+              />
+            } @else {
+              <!-- Thống kê và vùng gõ đặt trong một nhóm riêng để khoảng cách giữa chúng nhỏ hơn các khối khác. -->
+              <div class="flex flex-col gap-1">
+                <app-typing-stats
+                  [state]="engine.state()"
+                  [durationSeconds]="settings().durationSeconds"
+                  [remainingSeconds]="engine.remainingSeconds()"
+                  [wpm]="roundedWpm()"
+                  [accuracy]="roundedAccuracy()"
+                  [contextLabel]="contextLabel()"
+                />
+                <app-typing-area
+                  [content]="content"
+                  [characterStates]="engine.characterStates()"
+                  [typed]="engine.input()"
+                  [state]="engine.state()"
+                  (inputChange)="engine.updateInput($event)"
+                />
+              </div>
+            }
+          }
+        }
+      </main>
+
+      <footer class="flex flex-col items-center gap-1 text-center text-sm text-sub">
+        <p>
+          <kbd>Alt</kbd>+<kbd>1</kbd> random · <kbd>Alt</kbd>+<kbd>2</kbd> topic ·
+          <kbd>Alt</kbd>+<kbd>3</kbd> duration · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> restart ·
+          <kbd>Esc</kbd> cancel · <kbd>Tab</kbd> move between controls
+        </p>
+        <p>The timer starts when you type the first character. Backspace fixes mistakes.</p>
+      </footer>
+    </div>
+
+    <app-settings-panel
+      [theme]="settings().theme"
+      [durationSeconds]="settings().durationSeconds"
+      (themeChange)="setTheme($event)"
+      (durationChange)="selectDuration($event)"
+      (closed)="settingsOpen.set(false)"
+    />
+
+    <!-- Thông báo cho trình đọc màn hình: chỉ khi đổi trạng thái, không đọc số liệu liên tục. -->
+    <p class="sr-only" role="status" aria-live="polite">{{ statusMessage() }}</p>
+  `,
+})
+export class TypingPageComponent implements OnInit {
+  private readonly storage = inject(StorageService);
+  private readonly contentGenerator = inject(ContentGeneratorService);
+  private readonly keyboard = inject(KeyboardService);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  protected readonly engine = inject(TypingEngineService);
+
+  protected readonly settings = signal<TypingSettings>(this.storage.loadSettings());
+  protected readonly settingsOpen = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly statusMessage = signal('');
+
+  protected readonly loadStatus = this.contentGenerator.status;
+  protected readonly loadIssues = this.contentGenerator.issues;
+
+  protected readonly topicOptions = computed<readonly TopicOption[]>(() =>
+    this.contentGenerator
+      .topics()
+      .map((topic) => ({
+        id: topic.topicId,
+        name: topic.topicName,
+        wordCount: topic.items.length,
+      })),
+  );
+  protected readonly roundedWpm = computed(() => Math.round(this.engine.statistics().wpm));
+  protected readonly roundedAccuracy = computed(() =>
+    Math.round(this.engine.statistics().accuracy),
+  );
+  protected readonly contextLabel = computed(() => {
+    const content = this.engine.content();
+    if (content?.mode === 'topic') return `Topic: ${content.topicName}`;
+    return 'Random words from all topics';
+  });
+
+  private readonly area = viewChild(TypingAreaComponent);
+  private readonly config = viewChild(TypingConfigComponent);
+  private readonly results = viewChild(TypingResultsComponent);
+  private readonly settingsPanel = viewChild.required(SettingsPanelComponent);
+
+  constructor() {
+    // Lưu cài đặt và áp dụng theme mỗi khi cài đặt thay đổi.
+    effect(() => {
+      const current = this.settings();
+      this.storage.saveSettings(current);
+      this.document.documentElement.dataset['theme'] = current.theme;
+    });
+
+    // Thông báo trạng thái cho trình đọc màn hình và chuyển focus tới kết quả khi hoàn thành.
+    effect(() => {
+      const state = this.engine.state();
+      untracked(() => {
+        if (state === 'running') {
+          this.statusMessage.set('Test started.');
+        } else if (state === 'aborted') {
+          this.statusMessage.set('Test cancelled.');
+        } else if (state === 'completed') {
+          const result = this.engine.result();
+          this.statusMessage.set(
+            result
+              ? `Test finished. ${result.wpm} words per minute, ${result.accuracy} percent accuracy.`
+              : '',
+          );
+          this.afterRender(() => this.results()?.focusResults());
+        } else {
+          this.statusMessage.set('');
+        }
+      });
+    });
+
+    const unregister = this.keyboard.register([
+      { code: 'Escape', action: () => this.handleEscape() },
+      { code: 'Enter', ctrl: true, action: () => this.restart() },
+      { code: 'Digit1', alt: true, action: () => this.selectMode('random') },
+      { code: 'Digit2', alt: true, action: () => this.selectMode('topic') },
+      { code: 'Digit3', alt: true, action: () => this.config()?.focusDurationSelector() },
+    ]);
+    this.destroyRef.onDestroy(unregister);
+  }
+
+  ngOnInit(): void {
+    this.loadTopics();
+  }
+
+  protected loadTopics(): void {
+    this.contentGenerator
+      .loadTopics()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.loadStatus() !== 'ready') return;
+        // Topic đã lưu có thể không còn tồn tại: chọn lại topic hợp lệ.
+        this.settings.update((s) => ({ ...s, topicId: this.resolveTopicId(s.topicId) }));
+        this.prepareNewTest();
+        this.afterRender(() => this.area()?.focusInput());
+      });
+  }
+
+  protected selectMode(mode: TypingMode): void {
+    this.settings.update((s) => ({ ...s, mode, topicId: this.resolveTopicId(s.topicId) }));
+    this.prepareNewTest();
+  }
+
+  protected selectTopic(topicId: string): void {
+    this.settings.update((s) => ({ ...s, topicId }));
+    this.prepareNewTest();
+  }
+
+  protected selectDuration(durationSeconds: number): void {
+    this.settings.update((s) => ({ ...s, durationSeconds }));
+    this.prepareNewTest();
+  }
+
+  protected setTheme(theme: ThemeName): void {
+    this.settings.update((s) => ({ ...s, theme }));
+  }
+
+  protected openSettings(): void {
+    this.settingsOpen.set(true);
+    this.settingsPanel().open();
+  }
+
+  /** Sinh nội dung mới với cài đặt hiện tại (topic và thời lượng được giữ nguyên). */
+  protected restart(focusTyping = true): void {
+    this.prepareNewTest();
+    if (focusTyping) this.afterRender(() => this.area()?.focusInput());
+  }
+
+  protected startNewRandomTest(): void {
+    this.selectMode('random');
+    this.afterRender(() => this.area()?.focusInput());
+  }
+
+  protected chooseAnotherTopic(): void {
+    this.selectMode('topic');
+    this.afterRender(() => this.config()?.focusTopicSelector());
+  }
+
+  protected changeDuration(): void {
+    this.prepareNewTest();
+    this.afterRender(() => this.config()?.focusDurationSelector());
+  }
+
+  /**
+   * Khi người dùng nhấn phím in được mà focus đang ở <body> (ví dụ sau khi bấm vào vùng trống),
+   * chuyển focus vào ô nhập trước khi ký tự được xử lý để không mất phím đầu tiên.
+   */
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    const printable = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const state = this.engine.state();
+    if (
+      printable &&
+      event.target === this.document.body &&
+      (state === 'idle' || state === 'running') &&
+      !this.settingsOpen()
+    ) {
+      this.area()?.focusInput();
+    }
+  }
+
+  /** Esc: đóng cài đặt → hủy bài thi đang chạy → quay về màn hình bắt đầu nếu đã có kết quả. */
+  private handleEscape(): boolean {
+    if (this.settingsOpen()) {
+      this.settingsPanel().close();
+      return true;
+    }
+    const state = this.engine.state();
+    if (state === 'running') {
+      this.engine.abortTypingSession();
+      return true;
+    }
+    if (state === 'completed') {
+      this.restart(false);
+      return true;
+    }
+    return false;
+  }
+
+  private prepareNewTest(): void {
+    const { mode, topicId, durationSeconds } = this.settings();
+    try {
+      const content = this.contentGenerator.generateContent({ mode, topicId }, durationSeconds);
+      this.engine.resetTypingSession(content, durationSeconds);
+      this.errorMessage.set(null);
+    } catch (error) {
+      this.engine.clearTypingSession();
+      this.errorMessage.set(
+        error instanceof ContentError
+          ? error.message
+          : 'Something went wrong while preparing the test.',
+      );
+    }
+  }
+
+  private resolveTopicId(current: string | null): string | null {
+    const topics = this.contentGenerator.topics();
+    return topics.some((topic) => topic.topicId === current)
+      ? current
+      : (topics[0]?.topicId ?? null);
+  }
+
+  private afterRender(callback: () => void): void {
+    afterNextRender(callback, { injector: this.injector });
+  }
+}

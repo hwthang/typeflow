@@ -1,0 +1,27 @@
+{
+  "topicId": "cybersecurity",
+  "topicName": "Cybersecurity",
+  "description": "Common cybersecurity vocabulary.",
+  "items": [
+    {"id":"cyber-001","word":"authentication","meaning":"Xác thực","partOfSpeech":"noun","examples":[{"en":"Authentication verifies the identity of a user."}]},
+    {"id":"cyber-002","word":"authorization","meaning":"Phân quyền","partOfSpeech":"noun","examples":[{"en":"Authorization decides what a user is allowed to do."}]},
+    {"id":"cyber-003","word":"encryption","meaning":"Mã hóa","partOfSpeech":"noun","examples":[{"en":"Encryption protects sensitive information."}]},
+    {"id":"cyber-004","word":"decryption","meaning":"Giải mã","partOfSpeech":"noun","examples":[{"en":"Decryption turns unreadable data back into plain text."}]},
+    {"id":"cyber-005","word":"vulnerability","meaning":"Lỗ hổng bảo mật","partOfSpeech":"noun","examples":[{"en":"Attackers look for a vulnerability to break into a system."}]},
+    {"id":"cyber-006","word":"firewall","meaning":"Tường lửa","partOfSpeech":"noun","examples":[{"en":"A firewall blocks unwanted network traffic."}]},
+    {"id":"cyber-007","word":"intrusion","meaning":"Sự xâm nhập","partOfSpeech":"noun","examples":[{"en":"The system detected an intrusion last night."}]},
+    {"id":"cyber-008","word":"malware","meaning":"Phần mềm độc hại","partOfSpeech":"noun","examples":[{"en":"Malware can steal files from your computer."}]},
+    {"id":"cyber-009","word":"phishing","meaning":"Lừa đảo qua mạng","partOfSpeech":"noun","examples":[{"en":"Phishing emails try to trick you into sharing passwords."}]},
+    {"id":"cyber-010","word":"ransomware","meaning":"Mã độc tống tiền","partOfSpeech":"noun","examples":[{"en":"Ransomware locks your files until you pay."}]},
+    {"id":"cyber-011","word":"breach","meaning":"Vụ xâm phạm dữ liệu","partOfSpeech":"noun","examples":[{"en":"The company reported a data breach."}]},
+    {"id":"cyber-012","word":"exploit","meaning":"Khai thác lỗ hổng","partOfSpeech":"verb","examples":[{"en":"Hackers exploit weak passwords."}]},
+    {"id":"cyber-013","word":"patch","meaning":"Bản vá","partOfSpeech":"noun","examples":[{"en":"Install the latest patch to fix the security issue."}]},
+    {"id":"cyber-014","word":"antivirus","meaning":"Phần mềm diệt virus","partOfSpeech":"noun","examples":[{"en":"Antivirus software scans files for threats."}]},
+    {"id":"cyber-015","word":"credential","meaning":"Thông tin đăng nhập","partOfSpeech":"noun","examples":[{"en":"Never share your credentials with anyone."}]},
+    {"id":"cyber-016","word":"spyware","meaning":"Phần mềm gián điệp","partOfSpeech":"noun","examples":[{"en":"Spyware secretly records what you type."}]},
+    {"id":"cyber-017","word":"botnet","meaning":"Mạng máy tính bị điều khiển","partOfSpeech":"noun","examples":[{"en":"A botnet can send millions of spam messages."}]},
+    {"id":"cyber-018","word":"certificate","meaning":"Chứng chỉ số","partOfSpeech":"noun","examples":[{"en":"The website uses a valid security certificate."}]},
+    {"id":"cyber-019","word":"privacy","meaning":"Quyền riêng tư","partOfSpeech":"noun","examples":[{"en":"Good privacy settings protect your personal data."}]},
+    {"id":"cyber-020","word":"threat","meaning":"Mối đe dọa","partOfSpeech":"noun","examples":[{"en":"Every threat must be assessed carefully."}]}
+  ]
+}

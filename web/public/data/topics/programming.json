@@ -1,0 +1,27 @@
+{
+  "topicId": "programming",
+  "topicName": "Programming",
+  "description": "Everyday vocabulary for software developers.",
+  "items": [
+    {"id":"prog-001","word":"variable","meaning":"Biến","partOfSpeech":"noun","examples":[{"en":"A variable stores a value in memory."}]},
+    {"id":"prog-002","word":"function","meaning":"Hàm","partOfSpeech":"noun","examples":[{"en":"This function returns the sum of two numbers."}]},
+    {"id":"prog-003","word":"algorithm","meaning":"Thuật toán","partOfSpeech":"noun","examples":[{"en":"The algorithm sorts the list in linear time."}]},
+    {"id":"prog-004","word":"compiler","meaning":"Trình biên dịch","partOfSpeech":"noun","examples":[{"en":"The compiler reports an error on line ten."}]},
+    {"id":"prog-005","word":"debug","meaning":"Gỡ lỗi","partOfSpeech":"verb","examples":[{"en":"I need to debug this crash before the release."}]},
+    {"id":"prog-006","word":"framework","meaning":"Khung phát triển","partOfSpeech":"noun","examples":[{"en":"Angular is a popular web framework."}]},
+    {"id":"prog-007","word":"library","meaning":"Thư viện","partOfSpeech":"noun","examples":[{"en":"We use a library to parse dates."}]},
+    {"id":"prog-008","word":"interface","meaning":"Giao diện","partOfSpeech":"noun","examples":[{"en":"The interface describes the shape of the object."}]},
+    {"id":"prog-009","word":"inheritance","meaning":"Kế thừa","partOfSpeech":"noun","examples":[{"en":"Inheritance lets a class reuse another class."}]},
+    {"id":"prog-010","word":"recursion","meaning":"Đệ quy","partOfSpeech":"noun","examples":[{"en":"Recursion happens when a function calls itself."}]},
+    {"id":"prog-011","word":"iteration","meaning":"Vòng lặp","partOfSpeech":"noun","examples":[{"en":"Each iteration processes one item."}]},
+    {"id":"prog-012","word":"array","meaning":"Mảng","partOfSpeech":"noun","examples":[{"en":"An array holds an ordered list of values."}]},
+    {"id":"prog-013","word":"object","meaning":"Đối tượng","partOfSpeech":"noun","examples":[{"en":"Create a new object with these properties."}]},
+    {"id":"prog-014","word":"asynchronous","meaning":"Bất đồng bộ","partOfSpeech":"adjective","examples":[{"en":"Asynchronous code does not block the main thread."}]},
+    {"id":"prog-015","word":"repository","meaning":"Kho mã nguồn","partOfSpeech":"noun","examples":[{"en":"Clone the repository to your computer."}]},
+    {"id":"prog-016","word":"deployment","meaning":"Triển khai","partOfSpeech":"noun","examples":[{"en":"The deployment finished without errors."}]},
+    {"id":"prog-017","word":"syntax","meaning":"Cú pháp","partOfSpeech":"noun","examples":[{"en":"A missing bracket causes a syntax error."}]},
+    {"id":"prog-018","word":"parameter","meaning":"Tham số","partOfSpeech":"noun","examples":[{"en":"Pass the user name as a parameter."}]},
+    {"id":"prog-019","word":"exception","meaning":"Ngoại lệ","partOfSpeech":"noun","examples":[{"en":"The program throws an exception when the file is missing."}]},
+    {"id":"prog-020","word":"database","meaning":"Cơ sở dữ liệu","partOfSpeech":"noun","examples":[{"en":"The database stores all customer records."}]}
+  ]
+}

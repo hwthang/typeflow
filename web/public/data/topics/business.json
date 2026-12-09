@@ -1,0 +1,27 @@
+{
+  "topicId": "business",
+  "topicName": "Business",
+  "description": "Useful vocabulary for the workplace.",
+  "items": [
+    {"id":"biz-001","word":"strategy","meaning":"Chiến lược","partOfSpeech":"noun","examples":[{"en":"Our strategy focuses on long-term growth."}]},
+    {"id":"biz-002","word":"revenue","meaning":"Doanh thu","partOfSpeech":"noun","examples":[{"en":"Revenue increased by ten percent this year."}]},
+    {"id":"biz-003","word":"profit","meaning":"Lợi nhuận","partOfSpeech":"noun","examples":[{"en":"The company made a small profit."}]},
+    {"id":"biz-004","word":"invoice","meaning":"Hóa đơn","partOfSpeech":"noun","examples":[{"en":"Please send the invoice by Friday."}]},
+    {"id":"biz-005","word":"customer","meaning":"Khách hàng","partOfSpeech":"noun","examples":[{"en":"Every customer deserves a quick reply."}]},
+    {"id":"biz-006","word":"marketing","meaning":"Tiếp thị","partOfSpeech":"noun","examples":[{"en":"Marketing helps people discover our product."}]},
+    {"id":"biz-007","word":"budget","meaning":"Ngân sách","partOfSpeech":"noun","examples":[{"en":"We must stay within the budget."}]},
+    {"id":"biz-008","word":"investment","meaning":"Khoản đầu tư","partOfSpeech":"noun","examples":[{"en":"This investment will pay off in five years."}]},
+    {"id":"biz-009","word":"negotiation","meaning":"Cuộc đàm phán","partOfSpeech":"noun","examples":[{"en":"The negotiation lasted two hours."}]},
+    {"id":"biz-010","word":"deadline","meaning":"Hạn chót","partOfSpeech":"noun","examples":[{"en":"The deadline for the report is Monday."}]},
+    {"id":"biz-011","word":"stakeholder","meaning":"Bên liên quan","partOfSpeech":"noun","examples":[{"en":"Every stakeholder attended the meeting."}]},
+    {"id":"biz-012","word":"contract","meaning":"Hợp đồng","partOfSpeech":"noun","examples":[{"en":"Read the contract before you sign it."}]},
+    {"id":"biz-013","word":"supplier","meaning":"Nhà cung cấp","partOfSpeech":"noun","examples":[{"en":"Our supplier delivers every week."}]},
+    {"id":"biz-014","word":"competitor","meaning":"Đối thủ cạnh tranh","partOfSpeech":"noun","examples":[{"en":"A competitor launched a cheaper product."}]},
+    {"id":"biz-015","word":"productivity","meaning":"Năng suất","partOfSpeech":"noun","examples":[{"en":"Good tools improve productivity."}]},
+    {"id":"biz-016","word":"partnership","meaning":"Quan hệ đối tác","partOfSpeech":"noun","examples":[{"en":"The partnership opened new markets."}]},
+    {"id":"biz-017","word":"shareholder","meaning":"Cổ đông","partOfSpeech":"noun","examples":[{"en":"Each shareholder received a report."}]},
+    {"id":"biz-018","word":"inventory","meaning":"Hàng tồn kho","partOfSpeech":"noun","examples":[{"en":"We count our inventory every month."}]},
+    {"id":"biz-019","word":"quarterly","meaning":"Theo quý","partOfSpeech":"adjective","examples":[{"en":"The quarterly results look strong."}]},
+    {"id":"biz-020","word":"agenda","meaning":"Chương trình họp","partOfSpeech":"noun","examples":[{"en":"Check the agenda before the meeting."}]}
+  ]
+}
