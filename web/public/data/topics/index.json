@@ -1,3 +1,10 @@
 {
-  "topics": ["cybersecurity", "programming", "technology", "business", "education", "daily-conversation"]
+  "topics": [
+    "cybersecurity",
+    "programming",
+    "technology",
+    "business",
+    "education-learning",
+    "daily-conversation"
+  ]
 }

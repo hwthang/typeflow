@@ -1,0 +1,29 @@
+{
+  "topicId": "education-learning",
+  "topicName": "Education & Learning",
+  "description": "Vocabulary about schools, courses, exams and learning.",
+  "items": [
+    {"id":"edl-001","word":"vocational training","meaning":"đào tạo nghề","partOfSpeech":"noun","usage":"danh từ không đếm được; provide/undergo + vocational training","examples":[{"en":"Vocational training prepares school leavers for skilled trades."}]},
+    {"id":"edl-002","word":"higher education","meaning":"giáo dục đại học","partOfSpeech":"noun","usage":"danh từ không đếm được; enter/widen access to + higher education","examples":[{"en":"Higher education remains out of reach for many rural families."}]},
+    {"id":"edl-003","word":"adult literacy","meaning":"tỷ lệ biết chữ ở người lớn","partOfSpeech":"noun","usage":"danh từ không đếm được; improve/raise + adult literacy","examples":[{"en":"Adult literacy has improved sharply over two decades."}]},
+    {"id":"edl-004","word":"compulsory education","meaning":"giáo dục bắt buộc","partOfSpeech":"noun","usage":"danh từ không đếm được; extend/complete + compulsory education","examples":[{"en":"Compulsory education now ends at the age of sixteen."}]},
+    {"id":"edl-005","word":"private tuition","meaning":"việc học thêm, dạy kèm","partOfSpeech":"noun","usage":"danh từ không đếm được; pay for/rely on + private tuition","examples":[{"en":"Wealthier parents pay for private tuition before the entrance exam."}]},
+    {"id":"edl-006","word":"early childhood education","meaning":"giáo dục mầm non","partOfSpeech":"noun","usage":"danh từ không đếm được; invest in/expand + early childhood education","examples":[{"en":"Early childhood education narrows the gap before school even starts."}]},
+    {"id":"edl-007","word":"lifelong learning","meaning":"học tập suốt đời","partOfSpeech":"noun","usage":"danh từ không đếm được; promote/be committed to + lifelong learning","examples":[{"en":"Lifelong learning helps older workers stay employable."}]},
+    {"id":"edl-008","word":"distance learning","meaning":"học từ xa","partOfSpeech":"noun","usage":"danh từ không đếm được; through/by + distance learning","examples":[{"en":"Distance learning allows nurses to study while they work.","vi":"Học từ xa cho phép điều dưỡng vừa đi làm vừa học.","ipa":"/ˈdɪstəns ˈlɜːnɪŋ əˈlaʊz ˈnɜːsɪz tə ˈstʌdi waɪl ðeɪ wɜːk/"},{"en":"She completed her degree through distance learning.","vi":"Cô hoàn thành bằng đại học bằng hình thức học từ xa.","ipa":"/ʃi kəmˈpliːtɪd hə dɪˈɡriː θruː ˈdɪstəns ˈlɜːnɪŋ/"}],"ipa":"/ˈdɪstəns ˈlɜːnɪŋ/"},
+    {"id":"edl-009","word":"state school","meaning":"trường công lập","partOfSpeech":"noun","usage":"danh từ đếm được; attend/go to + a state school","examples":[{"en":"Most children in the district attend a state school."}]},
+    {"id":"edl-010","word":"boarding school","meaning":"trường nội trú","partOfSpeech":"noun","usage":"danh từ đếm được; send sb to/be at + a boarding school","examples":[{"en":"His parents sent him to a boarding school at the age of eleven."}]},
+    {"id":"edl-011","word":"workload","meaning":"khối lượng học tập, công việc","partOfSpeech":"noun","usage":"danh từ không đếm được; reduce/cope with + a heavy workload","examples":[{"en":"Final-year students face a heavy workload."}]},
+    {"id":"edl-012","word":"coursework","meaning":"bài tập tính điểm quá trình","partOfSpeech":"noun","usage":"danh từ không đếm được; hand in/mark + coursework","examples":[{"en":"Coursework counts for forty per cent of the final grade."}]},
+    {"id":"edl-013","word":"lesson plan","meaning":"giáo án","partOfSpeech":"noun","usage":"danh từ đếm được; write/follow + a lesson plan","examples":[{"en":"A clear lesson plan keeps a large class on task."}]},
+    {"id":"edl-014","word":"teaching material","meaning":"tài liệu giảng dạy","partOfSpeech":"noun","usage":"thường ở số nhiều; prepare/adapt + teaching materials","examples":[{"en":"The teacher adapts her teaching materials for each class."}]},
+    {"id":"edl-015","word":"module","meaning":"học phần","partOfSpeech":"noun","usage":"danh từ đếm được; take/pass/fail + a module","examples":[{"en":"Each module is assessed by an essay and a presentation."}]},
+    {"id":"edl-016","word":"elective course","meaning":"môn học tự chọn","partOfSpeech":"noun","usage":"danh từ đếm được; choose/sign up for + an elective course","examples":[{"en":"Each student chooses two elective courses a term."}]},
+    {"id":"edl-017","word":"core subject","meaning":"môn học bắt buộc","partOfSpeech":"noun","usage":"danh từ đếm được; take/drop + a core subject","examples":[{"en":"Maths remains a core subject until the age of sixteen."}]},
+    {"id":"edl-018","word":"syllabus","meaning":"đề cương môn học","partOfSpeech":"noun","usage":"số nhiều syllabuses hoặc syllabi; cover/set + a syllabus","examples":[{"en":"We covered the whole syllabus two weeks before the exam."}]},
+    {"id":"edl-019","word":"extracurricular activity","meaning":"hoạt động ngoại khóa","partOfSpeech":"noun","usage":"thường ở số nhiều; take part in + extracurricular activities","examples":[{"en":"Extracurricular activities build confidence as much as skill."}]},
+    {"id":"edl-020","word":"entrance exam","meaning":"kỳ thi tuyển sinh","partOfSpeech":"noun","usage":"danh từ đếm được; sit/pass/fail + an entrance exam","examples":[{"en":"Thousands of candidates sit the entrance exam each June."}]},
+    {"id":"edl-021","word":"assessment","meaning":"việc đánh giá, kiểm tra đánh giá","partOfSpeech":"noun","usage":"đếm được hoặc không; carry out/sit + an assessment","examples":[{"en":"Continuous assessment reduces the pressure of a single exam."}]},
+    {"id":"edl-022","word":"curriculum","meaning":"chương trình học","partOfSpeech":"noun","usage":"số nhiều curricula hoặc curriculums; design/reform/follow + the curriculum","examples":[{"en":"The national curriculum was reformed to include coding."}]}
+  ]
+}
