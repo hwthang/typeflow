@@ -48,20 +48,28 @@ export function dedupeItemsByWord(items: readonly LearningItem[]): LearningItem[
  * Edge case: ở ranh giới giữa hai lượt, từ cuối lượt trước có thể trùng từ đầu lượt sau.
  * Ta hoán đổi từ đầu với từ cuối của lượt mới để tránh hai từ giống nhau liền kề
  * (chỉ áp dụng khi tập có từ 2 từ khác nhau trở lên). Tập rỗng trả về dãy rỗng.
+ *
+ * "seenIds" là các từ đã luyện ở những lượt trước. Lượt đầu tiên của dãy xếp các từ CHƯA gặp lên
+ * trước (đã xáo trộn), rồi mới đến các từ đã gặp. Nhờ vậy khi mỗi lượt chỉ gõ được một phần nhỏ
+ * của chủ đề, các lượt sau vẫn đi tiếp qua những từ còn lại thay vì bốc ngẫu nhiên lặp lại.
  */
 export function buildWordSequence(
   items: readonly LearningItem[],
   requiredCharacters: number,
   random: () => number = Math.random,
+  seenIds: ReadonlySet<string> = new Set(),
 ): LearningItem[] {
   const pool = dedupeItemsByWord(items);
   if (pool.length === 0) return [];
 
   const sequence: LearningItem[] = [];
   let characterCount = 0;
+  let isFirstPass = true;
 
   while (characterCount < requiredCharacters) {
-    const pass = shuffleArray(pool, random);
+    // Chỉ lượt đầu ưu tiên từ chưa gặp; các lượt lặp lại (khi tập quá ngắn) xáo trộn bình thường.
+    const pass = isFirstPass ? orderUnseenFirst(pool, seenIds, random) : shuffleArray(pool, random);
+    isFirstPass = false;
     const previous = sequence[sequence.length - 1];
     if (previous && pass.length > 1 && pass[0].word.toLowerCase() === previous.word.toLowerCase()) {
       const last = pass.length - 1;
@@ -75,6 +83,25 @@ export function buildWordSequence(
     }
   }
   return sequence;
+}
+
+/** Xáo trộn riêng nhóm từ chưa gặp và nhóm đã gặp, rồi đặt nhóm chưa gặp lên trước. */
+function orderUnseenFirst(
+  pool: readonly LearningItem[],
+  seenIds: ReadonlySet<string>,
+  random: () => number,
+): LearningItem[] {
+  const unseen = pool.filter((item) => !seenIds.has(item.id));
+  const seen = pool.filter((item) => seenIds.has(item.id));
+  return [...shuffleArray(unseen, random), ...shuffleArray(seen, random)];
+}
+
+/**
+ * Các từ người dùng đã gõ xong: từ có điểm kết thúc không vượt quá số ký tự đã gõ.
+ * Từ đang gõ dở không được tính, vì người dùng chưa hoàn thành nó.
+ */
+export function getCompletedWordIds(content: GeneratedContent, typedLength: number): string[] {
+  return content.segments.filter((segment) => segment.end <= typedLength).map((s) => s.item.id);
 }
 
 /** Nối dãy từ thành chuỗi mục tiêu và ghi lại vị trí từng từ (phục vụ hiển thị nghĩa từ hiện tại). */

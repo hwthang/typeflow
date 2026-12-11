@@ -33,6 +33,8 @@ import {
   UNLIMITED_DURATION,
 } from '../../models/typing-settings.model';
 import { ContentGeneratorService } from '../../services/content-generator.service';
+import { VocabularyProgressService } from '../../services/vocabulary-progress.service';
+import { getCompletedWordIds } from '../../utils/content-generation.util';
 import { TypingEngineService } from '../../services/typing-engine.service';
 
 /** Chế độ không giới hạn: nối thêm chữ khi số ký tự còn lại ít hơn ngưỡng này. */
@@ -172,6 +174,7 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
 export class TypingPageComponent implements OnInit {
   private readonly storage = inject(StorageService);
   private readonly contentGenerator = inject(ContentGeneratorService);
+  private readonly progress = inject(VocabularyProgressService);
   private readonly keyboard = inject(KeyboardService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -197,10 +200,31 @@ export class TypingPageComponent implements OnInit {
   protected readonly roundedAccuracy = computed(() =>
     Math.round(this.engine.statistics().accuracy),
   );
-  protected readonly contextLabel = computed(() => {
+  private readonly scopeLabel = computed(() => {
     const content = this.engine.content();
     if (content?.mode === 'topic') return `Topic: ${content.topicName}`;
     return 'Random words from all topics';
+  });
+
+  /** Số từ đã luyện / tổng số từ của phạm vi (topic hoặc random) mà bài đang gõ thuộc về. */
+  private readonly coverage = computed(() => {
+    const content = this.engine.content();
+    if (!content) return null;
+    try {
+      const scope = this.contentGenerator.getScope({
+        mode: content.mode,
+        topicId: content.topicId,
+      });
+      return { seen: this.progress.countSeen(scope.key, scope.items), total: scope.items.length };
+    } catch {
+      return null;
+    }
+  });
+
+  protected readonly contextLabel = computed(() => {
+    const coverage = this.coverage();
+    if (!coverage) return this.scopeLabel();
+    return this.scopeLabel() + ' · ' + coverage.seen + '/' + coverage.total + ' words practiced';
   });
 
   private readonly area = viewChild(TypingAreaComponent);
@@ -223,8 +247,10 @@ export class TypingPageComponent implements OnInit {
         if (state === 'running') {
           this.statusMessage.set('Test started.');
         } else if (state === 'aborted') {
+          this.recordProgress();
           this.statusMessage.set('Test cancelled.');
         } else if (state === 'completed') {
+          this.recordProgress();
           const result = this.engine.result();
           this.statusMessage.set(
             result
@@ -363,9 +389,15 @@ export class TypingPageComponent implements OnInit {
   }
 
   private prepareNewTest(): void {
+    // Restart hoặc đổi cấu hình khi đang gõ dở: ghi nhận các từ đã gõ xong trước khi bỏ bài này.
+    if (this.engine.state() === 'running') this.recordProgress();
+
     const { mode, topicId, durationSeconds } = this.settings();
     try {
-      const content = this.contentGenerator.generateContent({ mode, topicId }, durationSeconds);
+      const request = { mode, topicId };
+      // Ưu tiên các từ chưa gặp ở những lượt trước để đi hết toàn bộ chủ đề.
+      const seenIds = this.progress.seenIds(this.contentGenerator.getScope(request).key);
+      const content = this.contentGenerator.generateContent(request, durationSeconds, { seenIds });
       this.engine.resetTypingSession(content, durationSeconds);
       this.errorMessage.set(null);
     } catch (error) {
@@ -395,12 +427,35 @@ export class TypingPageComponent implements OnInit {
   /** Sinh thêm một lượt từ và nối vào cuối văn bản đang gõ. */
   private extendContent(): void {
     const { mode, topicId } = this.settings();
+    const current = this.engine.content();
     try {
+      const request = { mode, topicId };
+      // Tránh lặp lại những từ đã có trong văn bản đang gõ và những từ đã luyện ở lượt trước.
+      const seenIds = new Set([
+        ...this.progress.seenIds(this.contentGenerator.getScope(request).key),
+        ...(current?.segments.map((segment) => segment.item.id) ?? []),
+      ]);
       this.engine.extendContent(
-        this.contentGenerator.generateContent({ mode, topicId }, UNLIMITED_DURATION),
+        this.contentGenerator.generateContent(request, UNLIMITED_DURATION, { seenIds }),
       );
     } catch {
       // Dữ liệu đã sinh thành công ở lần đầu nên lỗi ở đây rất hiếm; bỏ qua để không ngắt bài đang gõ.
+    }
+  }
+
+  /** Ghi nhận các từ đã gõ xong ở bài hiện tại vào tiến độ của phạm vi tương ứng. */
+  private recordProgress(): void {
+    const content = this.engine.content();
+    const typedLength = this.engine.input().length;
+    if (!content || typedLength === 0) return;
+    try {
+      const scope = this.contentGenerator.getScope({
+        mode: content.mode,
+        topicId: content.topicId,
+      });
+      this.progress.markSeen(scope.key, getCompletedWordIds(content, typedLength), scope.items);
+    } catch {
+      // Phạm vi không còn tồn tại (ví dụ topic bị lỗi tải): bỏ qua, không ảnh hưởng việc luyện tập.
     }
   }
 

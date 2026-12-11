@@ -1,17 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
-import { ContentError, TopicDataset } from '../models/learning-content.model';
+import { ContentError, LearningItem, TopicDataset } from '../models/learning-content.model';
 import { GeneratedContent } from '../models/typing-session.model';
 import { TypingMode } from '../models/typing-settings.model';
 import {
   buildWordSequence,
   composeContent,
+  dedupeItemsByWord,
   estimateRequiredCharacters,
 } from '../utils/content-generation.util';
 import { validateManifest, validateTopicDataset } from '../utils/content-validator.util';
 
 const TOPICS_BASE_URL = 'data/topics';
+
+/** Khóa phạm vi dùng để lưu tiến độ của chế độ Random (gộp mọi topic). */
+export const RANDOM_SCOPE_KEY = 'random';
 
 export type ContentLoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -57,39 +61,56 @@ export class ContentGeneratorService {
   }
 
   /**
+   * Xác định phạm vi từ vựng của một yêu cầu: khóa để lưu tiến độ và danh sách từ đã loại trùng.
+   * Topic Mode: phạm vi là chính topic đó. Random Mode: gộp mọi topic, khóa là "random".
+   *
+   * @throws ContentError nếu không có dữ liệu phù hợp.
+   */
+  getScope(request: { mode: TypingMode; topicId: string | null }): {
+    key: string;
+    items: readonly LearningItem[];
+    topicName: string | null;
+  } {
+    if (request.mode === 'topic') {
+      const topic = this._topics().find((candidate) => candidate.topicId === request.topicId);
+      if (!topic) {
+        throw new ContentError('This topic is not available. Please choose another topic.');
+      }
+      return { key: topic.topicId, items: dedupeItemsByWord(topic.items), topicName: topic.topicName };
+    }
+
+    const items = dedupeItemsByWord(this._topics().flatMap((topic) => topic.items));
+    if (items.length === 0) {
+      throw new ContentError('No vocabulary is available to practice.');
+    }
+    return { key: RANDOM_SCOPE_KEY, items, topicName: null };
+  }
+
+  /**
    * Sinh nội dung cho một bài thi.
    * - Random: gộp từ vựng của mọi topic đã tải rồi xáo trộn.
    * - Topic: chỉ dùng từ vựng của topic được chọn.
+   *
+   * "seenIds" là các từ đã luyện ở lượt trước: chúng được xếp sau các từ chưa gặp.
    *
    * @throws ContentError nếu không có dữ liệu phù hợp.
    */
   generateContent(
     request: { mode: TypingMode; topicId: string | null },
     durationSeconds: number,
-    random: () => number = Math.random,
+    options: { random?: () => number; seenIds?: ReadonlySet<string> } = {},
   ): GeneratedContent {
-    const requiredCharacters = estimateRequiredCharacters(durationSeconds);
-
-    if (request.mode === 'topic') {
-      const topic = this._topics().find((candidate) => candidate.topicId === request.topicId);
-      if (!topic) {
-        throw new ContentError('This topic is not available. Please choose another topic.');
-      }
-      return composeContent(buildWordSequence(topic.items, requiredCharacters, random), {
-        mode: 'topic',
-        topicId: topic.topicId,
-        topicName: topic.topicName,
-      });
-    }
-
-    const allItems = this._topics().flatMap((topic) => topic.items);
-    if (allItems.length === 0) {
-      throw new ContentError('No vocabulary is available to practice.');
-    }
-    return composeContent(buildWordSequence(allItems, requiredCharacters, random), {
-      mode: 'random',
-      topicId: null,
-      topicName: null,
+    const scope = this.getScope(request);
+    const sequence = buildWordSequence(
+      scope.items,
+      estimateRequiredCharacters(durationSeconds),
+      options.random,
+      options.seenIds,
+    );
+    return composeContent(sequence, {
+      mode: request.mode,
+      topicId: request.mode === 'topic' ? scope.key : null,
+      topicName: scope.topicName,
     });
   }
 

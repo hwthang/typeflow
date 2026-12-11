@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DEFAULT_SETTINGS } from '../../features/typing/models/typing-settings.model';
-import { SETTINGS_STORAGE_KEY, StorageService } from './storage.service';
+import { PROGRESS_STORAGE_KEY, SETTINGS_STORAGE_KEY, StorageService } from './storage.service';
 
 describe('StorageService', () => {
   let service: StorageService;
@@ -44,6 +44,24 @@ describe('StorageService', () => {
     expect(service.loadSettings().showStats).toBe(true);
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ showStats: false }));
     expect(service.loadSettings().showStats).toBe(false);
+  });
+
+  it('returns empty progress when nothing valid is stored', () => {
+    expect(service.loadProgress()).toEqual({});
+    localStorage.setItem(PROGRESS_STORAGE_KEY, '{oops');
+    expect(service.loadProgress()).toEqual({});
+    localStorage.setItem(PROGRESS_STORAGE_KEY, '[1,2]');
+    expect(service.loadProgress()).toEqual({});
+  });
+
+  it('round-trips progress and drops malformed entries', () => {
+    localStorage.setItem(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({ 'topic-a': ['a-1', 2, '', 'a-2'], 'bad scope!': ['x'], other: 'nope' }),
+    );
+    expect(service.loadProgress()).toEqual({ 'topic-a': ['a-1', 'a-2'] });
+    service.saveProgress({ random: ['r-1'] });
+    expect(service.loadProgress()).toEqual({ random: ['r-1'] });
   });
 
   it('falls back to defaults for invalid JSON', () => {

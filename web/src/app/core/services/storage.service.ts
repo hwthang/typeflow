@@ -9,6 +9,7 @@ import {
 } from '../../features/typing/models/typing-settings.model';
 
 export const SETTINGS_STORAGE_KEY = 'typeflow.settings.v1';
+export const PROGRESS_STORAGE_KEY = 'typeflow.progress.v1';
 
 /** Đọc/ghi tùy chọn không nhạy cảm vào LocalStorage, luôn an toàn khi dữ liệu lỗi hoặc bị chặn. */
 @Injectable({ providedIn: 'root' })
@@ -20,7 +21,7 @@ export class StorageService {
    * nên dữ liệu hỏng một phần vẫn giữ lại được phần còn tốt.
    */
   loadSettings(): TypingSettings {
-    const stored = this.readJson();
+    const stored = this.readJson(SETTINGS_STORAGE_KEY);
     if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
     const raw = stored as Record<string, unknown>;
 
@@ -50,9 +51,35 @@ export class StorageService {
     }
   }
 
-  private readJson(): unknown {
+  /**
+   * Đọc tiến độ từ vựng: với mỗi phạm vi (topic hoặc "random") là danh sách id từ đã luyện.
+   * Phạm vi hoặc id sai định dạng bị bỏ qua, dữ liệu hỏng hoàn toàn trả về rỗng.
+   */
+  loadProgress(): Record<string, readonly string[]> {
+    const stored = this.readJson(PROGRESS_STORAGE_KEY);
+    if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return {};
+
+    const progress: Record<string, readonly string[]> = {};
+    for (const [scope, ids] of Object.entries(stored)) {
+      if (!/^[a-z0-9-]{1,64}$/i.test(scope) || !Array.isArray(ids)) continue;
+      progress[scope] = ids
+        .filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 64)
+        .slice(0, 5000);
+    }
+    return progress;
+  }
+
+  saveProgress(progress: Readonly<Record<string, readonly string[]>>): void {
     try {
-      const text = this.document.defaultView?.localStorage.getItem(SETTINGS_STORAGE_KEY);
+      this.document.defaultView?.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // Storage đầy hoặc bị chặn: bỏ qua, chỉ mất việc ghi nhớ tiến độ.
+    }
+  }
+
+  private readJson(key: string): unknown {
+    try {
+      const text = this.document.defaultView?.localStorage.getItem(key);
       return text ? JSON.parse(text) : null;
     } catch {
       return null;

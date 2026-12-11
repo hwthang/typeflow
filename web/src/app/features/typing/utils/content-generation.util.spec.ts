@@ -4,6 +4,7 @@ import {
   composeContent,
   dedupeItemsByWord,
   estimateRequiredCharacters,
+  getCompletedWordIds,
   UNLIMITED_BATCH_CHARACTERS,
 } from './content-generation.util';
 
@@ -61,6 +62,53 @@ describe('buildWordSequence', () => {
     const copy = [...items];
     buildWordSequence(items, 100);
     expect(items).toEqual(copy);
+  });
+});
+
+describe('buildWordSequence with words seen in earlier sessions', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const words = ids.map((id) => ({ id, word: id + id + id, meaning: 'm', examples: [] }));
+
+  it('puts the words that have not been seen yet first', () => {
+    // 12 ký tự = đúng 3 từ (mỗi từ 3 chữ + 1 khoảng trắng)
+    const firstThree = buildWordSequence(words, 12, Math.random, new Set(['a', 'b', 'c']))
+      .slice(0, 3)
+      .map((w) => w.id)
+      .sort();
+    expect(firstThree).toEqual(['d', 'e', 'f']);
+  });
+
+  it('still includes the seen words after the unseen ones', () => {
+    const sequence = buildWordSequence(words, 24, Math.random, new Set(['a', 'b', 'c', 'd', 'e']));
+    expect(sequence[0].id).toBe('f');
+    expect(new Set(sequence.map((w) => w.id))).toEqual(new Set(ids));
+  });
+
+  it('behaves like a normal shuffle when every word has been seen', () => {
+    const sequence = buildWordSequence(words, 24, Math.random, new Set(ids));
+    expect(new Set(sequence.map((w) => w.id))).toEqual(new Set(ids));
+  });
+
+  it('only prioritises the first pass when a short dataset must be repeated', () => {
+    const sequence = buildWordSequence(words.slice(0, 2), 40, Math.random, new Set(['a']));
+    expect(sequence[0].id).toBe('b');
+    expect(sequence.length).toBeGreaterThan(2);
+  });
+});
+
+describe('getCompletedWordIds', () => {
+  const content = composeContent([item('ab'), item('cde'), item('f')], {
+    mode: 'random',
+    topicId: null,
+    topicName: null,
+  }); // "ab cde f"
+
+  it('returns only the words that were fully typed', () => {
+    expect(getCompletedWordIds(content, 0)).toEqual([]);
+    expect(getCompletedWordIds(content, 2)).toEqual(['ab']);
+    expect(getCompletedWordIds(content, 5)).toEqual(['ab']); // "cde" still in progress
+    expect(getCompletedWordIds(content, 6)).toEqual(['ab', 'cde']);
+    expect(getCompletedWordIds(content, 8)).toEqual(['ab', 'cde', 'f']);
   });
 });
 
