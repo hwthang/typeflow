@@ -164,6 +164,7 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
       (durationChange)="selectDuration($event)"
       [showStats]="settings().showStats"
       (showStatsChange)="setShowStats($event)"
+      (resetProgress)="resetVocabularyProgress()"
       (closed)="settingsOpen.set(false)"
     />
 
@@ -215,7 +216,16 @@ export class TypingPageComponent implements OnInit {
         mode: content.mode,
         topicId: content.topicId,
       });
-      return { seen: this.progress.countSeen(scope.key, scope.items), total: scope.items.length };
+      // Tiến độ đã lưu cộng với các từ vừa gõ xong trong bài đang chạy (chưa được lưu), để số đếm
+      // tăng ngay khi gõ xong từng từ thay vì phải đợi hết bài.
+      const seen = new Set(this.progress.seenIds(scope.key));
+      if (this.engine.state() === 'running') {
+        for (const id of getCompletedWordIds(content, this.engine.input().length)) seen.add(id);
+      }
+      return {
+        seen: scope.items.filter((item) => seen.has(item.id)).length,
+        total: scope.items.length,
+      };
     } catch {
       return null;
     }
@@ -325,6 +335,12 @@ export class TypingPageComponent implements OnInit {
 
   protected toggleStats(): void {
     this.settings.update((s) => ({ ...s, showStats: !s.showStats }));
+  }
+
+  /** Xóa toàn bộ tiến độ từ vựng; các lượt gõ sau bắt đầu lại từ vòng mới. */
+  protected resetVocabularyProgress(): void {
+    this.progress.resetAll();
+    this.statusMessage.set('Vocabulary progress has been reset.');
   }
 
   protected openSettings(): void {

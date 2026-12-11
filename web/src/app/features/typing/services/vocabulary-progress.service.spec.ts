@@ -37,6 +37,18 @@ describe('VocabularyProgressService', () => {
     expect([...service.seenIds('topic-x')]).toEqual(['a']);
   });
 
+  it('resetAll forgets the progress of every scope, also after a reload', () => {
+    const all = items('a', 'b', 'c');
+    service.markSeen('one', ['a'], all);
+    service.markSeen('random', ['b'], all);
+    service.resetAll();
+    expect(service.seenIds('one').size).toBe(0);
+    expect(service.seenIds('random').size).toBe(0);
+
+    TestBed.resetTestingModule();
+    expect(TestBed.inject(VocabularyProgressService).seenIds('one').size).toBe(0);
+  });
+
   it('keeps scopes independent', () => {
     service.markSeen('one', ['a'], items('a', 'b'));
     expect(service.seenIds('two').size).toBe(0);

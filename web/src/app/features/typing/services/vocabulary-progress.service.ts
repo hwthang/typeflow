@@ -22,6 +22,12 @@ export class VocabularyProgressService {
     return new Set(this.progress()[scope] ?? []);
   }
 
+  /** Xóa toàn bộ tiến độ (mọi topic và chế độ Random); lượt sau bắt đầu lại từ vòng mới. */
+  resetAll(): void {
+    this.progress.set({});
+    this.storage.saveProgress({});
+  }
+
   /** Số từ của bộ từ vựng đã gặp trong vòng hiện tại. */
   countSeen(scope: string, items: readonly LearningItem[]): number {
     const seen = this.seenIds(scope);
