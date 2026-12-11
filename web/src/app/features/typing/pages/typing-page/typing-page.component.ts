@@ -26,9 +26,17 @@ import { TypingHeaderComponent } from '../../components/typing-header/typing-hea
 import { TypingResultsComponent } from '../../components/typing-results/typing-results.component';
 import { TypingStatsComponent } from '../../components/typing-stats/typing-stats.component';
 import { ContentError } from '../../models/learning-content.model';
-import { ThemeName, TypingMode, TypingSettings } from '../../models/typing-settings.model';
+import {
+  ThemeName,
+  TypingMode,
+  TypingSettings,
+  UNLIMITED_DURATION,
+} from '../../models/typing-settings.model';
 import { ContentGeneratorService } from '../../services/content-generator.service';
 import { TypingEngineService } from '../../services/typing-engine.service';
+
+/** Chế độ không giới hạn: nối thêm chữ khi số ký tự còn lại ít hơn ngưỡng này. */
+const EXTEND_WHEN_REMAINING_BELOW = 500;
 
 /** Trang chính: điều phối cấu hình, engine, phím tắt và các khu vực giao diện. */
 @Component({
@@ -112,9 +120,14 @@ import { TypingEngineService } from '../../services/typing-engine.service';
                   [state]="engine.state()"
                   [durationSeconds]="settings().durationSeconds"
                   [remainingSeconds]="engine.remainingSeconds()"
+                  [unlimited]="engine.isUnlimited()"
+                  [elapsedSeconds]="engine.elapsedSeconds()"
                   [wpm]="roundedWpm()"
                   [accuracy]="roundedAccuracy()"
                   [contextLabel]="contextLabel()"
+                  [showStats]="settings().showStats"
+                  (toggleStats)="toggleStats()"
+                  (finish)="engine.finishTypingSession()"
                 />
                 <app-typing-area
                   [content]="content"
@@ -132,8 +145,11 @@ import { TypingEngineService } from '../../services/typing-engine.service';
       <footer class="flex flex-col items-center gap-1 text-center text-sm text-sub">
         <p>
           <kbd>Alt</kbd>+<kbd>1</kbd> random · <kbd>Alt</kbd>+<kbd>2</kbd> topic ·
-          <kbd>Alt</kbd>+<kbd>3</kbd> duration · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> restart ·
-          <kbd>Esc</kbd> cancel · <kbd>Tab</kbd> move between controls
+          <kbd>Alt</kbd>+<kbd>3</kbd> duration · <kbd>Alt</kbd>+<kbd>4</kbd> stats ·
+          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> restart · <kbd>Esc</kbd> cancel · <kbd>Alt</kbd>+<kbd
+            >Enter</kbd
+          >
+          finish (no time limit) · <kbd>Tab</kbd> move between controls
         </p>
         <p>The timer starts when you type the first character. Backspace fixes mistakes.</p>
       </footer>
@@ -144,6 +160,8 @@ import { TypingEngineService } from '../../services/typing-engine.service';
       [durationSeconds]="settings().durationSeconds"
       (themeChange)="setTheme($event)"
       (durationChange)="selectDuration($event)"
+      [showStats]="settings().showStats"
+      (showStatsChange)="setShowStats($event)"
       (closed)="settingsOpen.set(false)"
     />
 
@@ -169,13 +187,11 @@ export class TypingPageComponent implements OnInit {
   protected readonly loadIssues = this.contentGenerator.issues;
 
   protected readonly topicOptions = computed<readonly TopicOption[]>(() =>
-    this.contentGenerator
-      .topics()
-      .map((topic) => ({
-        id: topic.topicId,
-        name: topic.topicName,
-        wordCount: topic.items.length,
-      })),
+    this.contentGenerator.topics().map((topic) => ({
+      id: topic.topicId,
+      name: topic.topicName,
+      wordCount: topic.items.length,
+    })),
   );
   protected readonly roundedWpm = computed(() => Math.round(this.engine.statistics().wpm));
   protected readonly roundedAccuracy = computed(() =>
@@ -222,12 +238,21 @@ export class TypingPageComponent implements OnInit {
       });
     });
 
+    // Không giới hạn thời gian: nối thêm chữ khi sắp hết để người dùng có thể gõ mãi.
+    effect(() => {
+      if (this.engine.state() !== 'running' || !this.engine.isUnlimited()) return;
+      const remaining = this.engine.targetText().length - this.engine.input().length;
+      if (remaining < EXTEND_WHEN_REMAINING_BELOW) untracked(() => this.extendContent());
+    });
+
     const unregister = this.keyboard.register([
       { code: 'Escape', action: () => this.handleEscape() },
       { code: 'Enter', ctrl: true, action: () => this.restart() },
       { code: 'Digit1', alt: true, action: () => this.selectMode('random') },
       { code: 'Digit2', alt: true, action: () => this.selectMode('topic') },
       { code: 'Digit3', alt: true, action: () => this.config()?.focusDurationSelector() },
+      { code: 'Digit4', alt: true, action: () => this.toggleStats() },
+      { code: 'Enter', alt: true, action: () => this.finishUnlimitedTest() },
     ]);
     this.destroyRef.onDestroy(unregister);
   }
@@ -266,6 +291,14 @@ export class TypingPageComponent implements OnInit {
 
   protected setTheme(theme: ThemeName): void {
     this.settings.update((s) => ({ ...s, theme }));
+  }
+
+  protected setShowStats(showStats: boolean): void {
+    this.settings.update((s) => ({ ...s, showStats }));
+  }
+
+  protected toggleStats(): void {
+    this.settings.update((s) => ({ ...s, showStats: !s.showStats }));
   }
 
   protected openSettings(): void {
@@ -350,6 +383,25 @@ export class TypingPageComponent implements OnInit {
     return topics.some((topic) => topic.topicId === current)
       ? current
       : (topics[0]?.topicId ?? null);
+  }
+
+  /** Alt + Enter: kết thúc bài tập không giới hạn thời gian và xem kết quả. */
+  private finishUnlimitedTest(): boolean {
+    if (!this.engine.isUnlimited() || this.engine.state() !== 'running') return false;
+    this.engine.finishTypingSession();
+    return true;
+  }
+
+  /** Sinh thêm một lượt từ và nối vào cuối văn bản đang gõ. */
+  private extendContent(): void {
+    const { mode, topicId } = this.settings();
+    try {
+      this.engine.extendContent(
+        this.contentGenerator.generateContent({ mode, topicId }, UNLIMITED_DURATION),
+      );
+    } catch {
+      // Dữ liệu đã sinh thành công ở lần đầu nên lỗi ở đây rất hiếm; bỏ qua để không ngắt bài đang gõ.
+    }
   }
 
   private afterRender(callback: () => void): void {

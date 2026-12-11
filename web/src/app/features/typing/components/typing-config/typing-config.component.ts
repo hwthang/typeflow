@@ -51,7 +51,7 @@ export interface TopicOption {
               class="tf-btn"
               data-duration
               [attr.aria-pressed]="option.seconds === durationSeconds()"
-              [attr.aria-label]="option.seconds + ' seconds'"
+              [attr.aria-label]="option.ariaLabel"
               (click)="durationChange.emit(option.seconds)"
             >
               {{ option.label }}

@@ -37,6 +37,8 @@ export class StorageService {
       mode,
       durationSeconds: duration?.seconds ?? DEFAULT_SETTINGS.durationSeconds,
       topicId,
+      showStats:
+        typeof raw['showStats'] === 'boolean' ? raw['showStats'] : DEFAULT_SETTINGS.showStats,
     };
   }
 

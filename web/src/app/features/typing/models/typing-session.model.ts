@@ -6,7 +6,8 @@ export type SessionState = 'idle' | 'running' | 'completed' | 'aborted';
 
 export type CharStatus = 'pending' | 'correct' | 'incorrect';
 
-export type CompletionReason = 'time-up' | 'content-completed';
+/** Hết giờ · gõ hết văn bản · người dùng tự kết thúc (chế độ không giới hạn thời gian). */
+export type CompletionReason = 'time-up' | 'content-completed' | 'finished-by-user';
 
 /** Vị trí của một từ trong chuỗi mục tiêu: [start, end) không gồm khoảng trắng phía sau. */
 export interface WordSegment {

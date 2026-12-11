@@ -52,6 +52,9 @@ export class TypingEngineService {
   /** Sau khi kết thúc dùng elapsed đã chốt, để số liệu không đổi nữa. */
   readonly elapsedMs = computed(() => this._finalElapsedMs() ?? this.timer.elapsedMs());
   readonly remainingSeconds = computed(() => Math.ceil(this.timer.remainingMs() / 1000));
+  readonly elapsedSeconds = computed(() => Math.floor(this.elapsedMs() / 1000));
+  /** Bài tập không giới hạn thời gian: không đếm ngược, người dùng tự kết thúc. */
+  readonly isUnlimited = computed(() => this._content() !== null && this._durationSeconds() === 0);
   readonly keystrokes = computed(() => ({
     correct: this._correctKeystrokes(),
     incorrect: this._incorrectKeystrokes(),
@@ -107,7 +110,9 @@ export class TypingEngineService {
     this.timer.stop();
     const durationMs = this._durationSeconds() * 1000;
     // Hết giờ: dùng đúng thời lượng đã chọn; kết thúc sớm: dùng thời gian thực tế.
-    const elapsedMs = reason === 'time-up' ? durationMs : Math.min(this.timer.elapsedMs(), durationMs);
+    // Thời lượng 0 là không giới hạn nên không có mốc trần để cắt elapsed.
+    const limitMs = durationMs > 0 ? durationMs : Number.POSITIVE_INFINITY;
+    const elapsedMs = reason === 'time-up' ? durationMs : Math.min(this.timer.elapsedMs(), limitMs);
     this._finalElapsedMs.set(elapsedMs);
 
     const statistics = this.statisticsService.calculateStatistics(
@@ -124,6 +129,41 @@ export class TypingEngineService {
         completion: reason,
       }),
     );
+  }
+
+  /**
+   * Người dùng chủ động kết thúc (chế độ không giới hạn thời gian) và xem kết quả.
+   * Tick trước để elapsed là thời điểm bấm, không phải lần cập nhật 100ms gần nhất.
+   */
+  finishTypingSession(): void {
+    if (this._state() !== 'running') return;
+    this.timer.tick();
+    this.completeTypingSession('finished-by-user');
+  }
+
+  /**
+   * Nối thêm nội dung vào cuối văn bản đang gõ (chế độ không giới hạn thời gian).
+   * Vị trí các từ mới được dịch sang phải bằng độ dài văn bản cũ cộng một khoảng trắng ngăn cách;
+   * phần người dùng đã gõ và vị trí con trỏ không bị ảnh hưởng.
+   */
+  extendContent(extra: GeneratedContent): void {
+    const content = this._content();
+    const state = this._state();
+    if (!content || extra.segments.length === 0 || state === 'completed' || state === 'aborted') return;
+
+    const offset = content.text.length + 1;
+    this._content.set({
+      ...content,
+      text: `${content.text} ${extra.text}`,
+      segments: [
+        ...content.segments,
+        ...extra.segments.map((segment) => ({
+          ...segment,
+          start: segment.start + offset,
+          end: segment.end + offset,
+        })),
+      ],
+    });
   }
 
   /** Running → Aborted: người dùng dừng bài thi (Esc). */

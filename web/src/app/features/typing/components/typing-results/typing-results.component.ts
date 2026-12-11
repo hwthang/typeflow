@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output } from '@angular/core';
 import { TypingResult } from '../../models/typing-result.model';
+import { CompletionReason } from '../../models/typing-session.model';
+import { formatElapsed } from '../../utils/format-time.util';
 
 @Component({
   selector: 'app-typing-results',
@@ -56,9 +58,23 @@ export class TypingResultsComponent {
       { label: 'incorrect', value: String(r.incorrectChars) },
       { label: 'typed', value: String(r.totalTypedChars) },
       { label: 'mode', value: r.mode === 'topic' ? `topic: ${r.topicName ?? ''}` : 'random' },
-      { label: 'duration', value: `${r.durationSeconds}s` },
-      { label: 'status', value: r.completion === 'time-up' ? 'time is up' : 'text completed' },
+      // Không giới hạn thời gian (durationSeconds = 0): hiển thị thời gian thực tế đã luyện tập.
+      r.durationSeconds === 0
+        ? { label: 'time', value: formatElapsed(r.elapsedSeconds) }
+        : { label: 'duration', value: `${r.durationSeconds}s` },
+      { label: 'status', value: this.completionLabel(r.completion) },
     ];
+  }
+
+  private completionLabel(reason: CompletionReason): string {
+    switch (reason) {
+      case 'time-up':
+        return 'time is up';
+      case 'content-completed':
+        return 'text completed';
+      case 'finished-by-user':
+        return 'finished';
+    }
   }
 
   /**

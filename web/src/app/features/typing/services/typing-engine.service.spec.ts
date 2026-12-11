@@ -157,6 +157,69 @@ describe('TypingEngineService', () => {
     expect(engine.result()).toBeNull();
   });
 
+  describe('unlimited time', () => {
+    beforeEach(() => engine.resetTypingSession(makeContent('hello', 'world'), 0));
+
+    it('never completes because of time and counts elapsed time upwards', () => {
+      engine.updateInput('h');
+      now += 3_600_000;
+      timer.tick();
+      expect(engine.isUnlimited()).toBe(true);
+      expect(engine.state()).toBe('running');
+      expect(engine.elapsedSeconds()).toBe(3_600);
+      expect(engine.remainingSeconds()).toBe(0);
+    });
+
+    it('finishing by the user completes with the real elapsed time', () => {
+      engine.updateInput('hello');
+      now += 30_000;
+      engine.finishTypingSession();
+      expect(engine.state()).toBe('completed');
+      expect(engine.result()).toMatchObject({
+        completion: 'finished-by-user',
+        durationSeconds: 0,
+        elapsedSeconds: 30,
+        correctChars: 5,
+        wpm: 2,
+        accuracy: 100,
+      });
+    });
+
+    it('finishing does nothing before the test has started', () => {
+      engine.finishTypingSession();
+      expect(engine.state()).toBe('idle');
+    });
+
+    it('extends the text so the user can keep typing past the original end', () => {
+      engine.updateInput('hello world');
+      expect(engine.state()).toBe('completed'); // sanity: without extension the text would end here
+      engine.resetTypingSession(makeContent('hello', 'world'), 0);
+      engine.updateInput('hello wor');
+      engine.extendContent(makeContent('apple'));
+      expect(engine.targetText()).toBe('hello world apple');
+      engine.updateInput('hello world a');
+      expect(engine.state()).toBe('running');
+      expect(engine.input()).toBe('hello world a');
+    });
+
+    it('shifts the positions of appended words and keeps the earlier ones', () => {
+      engine.extendContent(makeContent('apple', 'pear'));
+      const segments = engine.content()?.segments.map((s) => [s.item.word, s.start, s.end]);
+      expect(segments).toEqual([
+        ['hello', 0, 5],
+        ['world', 6, 11],
+        ['apple', 12, 17],
+        ['pear', 18, 22],
+      ]);
+    });
+
+    it('ignores extensions once the session is over', () => {
+      engine.updateInput('hello world');
+      engine.extendContent(makeContent('apple'));
+      expect(engine.targetText()).toBe('hello world');
+    });
+  });
+
   it('strips line breaks and tabs from the input', () => {
     engine.updateInput('he\nl\tl');
     expect(engine.input()).toBe('hell');

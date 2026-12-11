@@ -60,6 +60,17 @@ describe('TypingTimerService', () => {
     expect(timer.remainingMs()).toBe(60_000);
   });
 
+  it('counts up without ever expiring when the duration is unlimited (0)', () => {
+    const onExpired = vi.fn();
+    timer.start(0, onExpired);
+    now += 3_600_000; // một giờ
+    timer.tick();
+    expect(timer.isUnlimited()).toBe(true);
+    expect(timer.elapsedMs()).toBe(3_600_000);
+    expect(timer.remainingMs()).toBe(0);
+    expect(onExpired).not.toHaveBeenCalled();
+  });
+
   it('keeps the elapsed time when stopped', () => {
     timer.start(30_000, () => undefined);
     now += 4_000;

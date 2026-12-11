@@ -26,6 +26,8 @@ export class TypingTimerService {
 
   readonly elapsedMs = this._elapsedMs.asReadonly();
   readonly remainingMs = computed(() => Math.max(0, this.durationMs() - this._elapsedMs()));
+  /** Thời lượng 0 nghĩa là không giới hạn: đồng hồ đếm lên và không bao giờ hết giờ. */
+  readonly isUnlimited = computed(() => this.durationMs() === 0);
 
   private startedAt: number | null = null;
   private intervalId: ReturnType<typeof setInterval> | null = null;
@@ -44,7 +46,10 @@ export class TypingTimerService {
     this.startedAt = null;
   }
 
-  /** Bắt đầu đếm ngược; `onExpired` được gọi đúng một lần khi hết giờ. */
+  /**
+   * Bắt đầu đếm; `onExpired` được gọi đúng một lần khi hết giờ.
+   * Với `durationMs` = 0 (không giới hạn) đồng hồ chỉ đếm lên và `onExpired` không bao giờ được gọi.
+   */
   start(durationMs: number, onExpired: () => void): void {
     this.reset(durationMs);
     this.onExpired = onExpired;
@@ -56,10 +61,12 @@ export class TypingTimerService {
   /** Cập nhật elapsed từ đồng hồ và kết thúc nếu đã hết giờ. Public để test điều khiển trực tiếp. */
   tick(): void {
     if (this.startedAt === null) return;
-    const elapsed = Math.min(this.clock() - this.startedAt, this.durationMs());
+    const limit = this.durationMs();
+    const rawElapsed = this.clock() - this.startedAt;
+    const elapsed = limit > 0 ? Math.min(rawElapsed, limit) : rawElapsed;
     this._elapsedMs.set(Math.max(0, elapsed));
 
-    if (elapsed >= this.durationMs()) {
+    if (limit > 0 && elapsed >= limit) {
       const callback = this.onExpired;
       this.stop();
       callback?.();

@@ -15,9 +15,35 @@ describe('StorageService', () => {
   });
 
   it('round-trips valid settings', () => {
-    const settings = { theme: 'light', durationSeconds: 120, mode: 'topic', topicId: 'business' } as const;
+    const settings = {
+      theme: 'light',
+      durationSeconds: 120,
+      mode: 'topic',
+      topicId: 'business',
+      showStats: false,
+    } as const;
     service.saveSettings(settings);
     expect(service.loadSettings()).toEqual(settings);
+  });
+
+  it('keeps the unlimited duration (0) instead of treating it as invalid', () => {
+    const settings = {
+      theme: 'dark',
+      durationSeconds: 0,
+      mode: 'random',
+      topicId: null,
+      showStats: true,
+    } as const;
+    service.saveSettings(settings);
+    expect(service.loadSettings().durationSeconds).toBe(0);
+  });
+
+  it('shows the statistics by default and rejects non-boolean values', () => {
+    expect(service.loadSettings().showStats).toBe(true);
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ showStats: 'no' }));
+    expect(service.loadSettings().showStats).toBe(true);
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ showStats: false }));
+    expect(service.loadSettings().showStats).toBe(false);
   });
 
   it('falls back to defaults for invalid JSON', () => {

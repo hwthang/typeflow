@@ -10,8 +10,15 @@ import { shuffleArray } from './shuffle.util';
  */
 export const ASSUMED_MAX_WPM = 150;
 
-/** Ước lượng số ký tự cần thiết cho một bài thi kéo dài `durationSeconds`. */
+/**
+ * Chế độ không giới hạn thời gian: số ký tự của mỗi lần sinh (lần đầu và mỗi lần nối thêm).
+ * Văn bản được nối thêm khi người dùng sắp gõ hết nên không bao giờ cạn chữ.
+ */
+export const UNLIMITED_BATCH_CHARACTERS = 1000;
+
+/** Ước lượng số ký tự cần thiết cho một bài thi kéo dài `durationSeconds` (0 = không giới hạn). */
 export function estimateRequiredCharacters(durationSeconds: number): number {
+  if (durationSeconds <= 0) return UNLIMITED_BATCH_CHARACTERS;
   return Math.ceil((durationSeconds / 60) * ASSUMED_MAX_WPM * CHARACTERS_PER_WORD);
 }
 

@@ -4,6 +4,7 @@ import {
   composeContent,
   dedupeItemsByWord,
   estimateRequiredCharacters,
+  UNLIMITED_BATCH_CHARACTERS,
 } from './content-generation.util';
 
 const item = (word: string, id = word): LearningItem => ({ id, word, meaning: 'm', examples: [] });
@@ -12,6 +13,10 @@ describe('estimateRequiredCharacters', () => {
   it('grows with the duration', () => {
     expect(estimateRequiredCharacters(60)).toBeGreaterThan(estimateRequiredCharacters(30));
     expect(estimateRequiredCharacters(30)).toBe(375);
+  });
+
+  it('uses a fixed batch size when there is no time limit', () => {
+    expect(estimateRequiredCharacters(0)).toBe(UNLIMITED_BATCH_CHARACTERS);
   });
 });
 

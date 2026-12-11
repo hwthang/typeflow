@@ -49,12 +49,24 @@ import { DURATION_OPTIONS, ThemeName } from '../../models/typing-settings.model'
                 type="button"
                 class="tf-btn"
                 [attr.aria-pressed]="durationSeconds() === option.seconds"
-                [attr.aria-label]="option.seconds + ' seconds'"
+                [attr.aria-label]="option.ariaLabel"
                 (click)="durationChange.emit(option.seconds)"
               >
                 {{ option.label }}
               </button>
             }
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="stats-label">
+          <p id="stats-label" class="mb-2 text-sm text-sub">Live statistics (WPM and accuracy)</p>
+          <div class="flex gap-1">
+            <button type="button" class="tf-btn" [attr.aria-pressed]="showStats()" (click)="showStatsChange.emit(true)">
+              Show
+            </button>
+            <button type="button" class="tf-btn" [attr.aria-pressed]="!showStats()" (click)="showStatsChange.emit(false)">
+              Hide
+            </button>
           </div>
         </div>
 
@@ -67,9 +79,11 @@ import { DURATION_OPTIONS, ThemeName } from '../../models/typing-settings.model'
 export class SettingsPanelComponent {
   readonly theme = input.required<ThemeName>();
   readonly durationSeconds = input.required<number>();
+  readonly showStats = input.required<boolean>();
 
   readonly themeChange = output<ThemeName>();
   readonly durationChange = output<number>();
+  readonly showStatsChange = output<boolean>();
   readonly closed = output<void>();
 
   protected readonly themes: readonly ThemeName[] = ['dark', 'light'];
