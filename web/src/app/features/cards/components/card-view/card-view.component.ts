@@ -17,13 +17,14 @@ import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-ma
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mb-4 flex min-h-[11rem] flex-col justify-center gap-1 text-center">
-      @if (direction() === 'term') {
-        <p class="text-2xl text-fg md:text-3xl">{{ item().meaning }}</p>
-        <p class="text-sub">{{ item().ipa }} · {{ item().partOfSpeech }}</p>
-      } @else {
-        <p class="text-2xl text-fg md:text-3xl">{{ item().term }}</p>
-        <p class="text-sub">{{ item().ipa }} · {{ item().partOfSpeech }}</p>
-      }
+      <p>
+        <mark
+          class="inline-block rounded-lg bg-accent px-5 py-2 text-4xl font-bold text-bg md:text-5xl"
+          data-prompt
+          >{{ direction() === 'term' ? item().meaning : item().term }}</mark
+        >
+      </p>
+      <p class="text-sub">{{ item().ipa }} · {{ item().partOfSpeech }}</p>
       <p class="text-sm text-sub">{{ item().pattern }}</p>
       @for (example of item().examples.slice(0, 2); track example) {
         <p class="text-lg text-fg">{{ example }}</p>
