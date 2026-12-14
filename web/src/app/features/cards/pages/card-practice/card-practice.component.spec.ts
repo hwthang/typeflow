@@ -1,0 +1,60 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { DECKS_STORAGE_KEY, StorageService } from '../../../../core/services/storage.service';
+import { splitNote } from '../../utils/answer-matching.util';
+import { CardPracticeComponent } from './card-practice.component';
+
+const items = [
+  { id: 't-001', term: 'state school', meaning: 'trường công lập' },
+  { id: 't-002', term: 'syllabus', meaning: 'đề cương (môn học)' },
+];
+
+describe('CardPracticeComponent', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+  });
+
+  async function setup() {
+    const fixture = TestBed.createComponent(CardPracticeComponent);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('data/cards/index.json').flush([{ id: 't', name: 'Test' }]);
+    http.expectOne('data/cards/t.json').flush({ topicId: 't', topicName: 'Test', items });
+    await fixture.whenStable();
+    return { fixture, element: fixture.nativeElement as HTMLElement };
+  }
+
+  it('advances when the shown side is typed, saves progress and completes the topic', async () => {
+    const { fixture, element } = await setup();
+
+    for (let step = 0; step < items.length; step++) {
+      const deck = TestBed.inject(StorageService).loadDecks()['t'];
+      const card = deck.cards[step];
+      const item = items.find((entry) => entry.id === card.id)!;
+      const input = element.querySelector('input')!;
+      input.value = splitNote(card.direction === 'term' ? item.term : item.meaning).answer;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    }
+
+    expect(element.textContent).toContain('Topic completed');
+    expect(TestBed.inject(StorageService).loadDecks()['t'].done).toBe(2);
+    expect(localStorage.getItem(DECKS_STORAGE_KEY)).not.toBeNull();
+  });
+
+  it('keeps the same card while the answer is incomplete', async () => {
+    const { fixture, element } = await setup();
+    const input = element.querySelector('input')!;
+
+    input.value = 'x';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(element.querySelector('[data-progress]')!.textContent).toContain('0 / 2');
+    expect(input.value).toBe('x');
+  });
+});

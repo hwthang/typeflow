@@ -1,4 +1,6 @@
 export type TypingMode = 'random' | 'topic';
+/** Chế độ của ứng dụng: hai chế độ gõ tính giờ và chế độ card. */
+export type AppMode = TypingMode | 'cards';
 export type ThemeName = 'dark' | 'light';
 
 export interface DurationOption {
@@ -25,7 +27,9 @@ export const DURATION_OPTIONS: readonly DurationOption[] = [
 export interface TypingSettings {
   readonly theme: ThemeName;
   readonly durationSeconds: number;
-  readonly mode: TypingMode;
+  readonly mode: AppMode;
+  /** Chủ đề card được chọn lần cuối. */
+  readonly cardTopicId: string | null;
   /** Topic được chọn lần cuối (chỉ dùng ở Topic Mode). */
   readonly topicId: string | null;
   /** Hiện WPM và accuracy trong lúc gõ (thời gian luôn hiển thị). */
@@ -37,5 +41,6 @@ export const DEFAULT_SETTINGS: TypingSettings = {
   durationSeconds: 30,
   mode: 'random',
   topicId: null,
+  cardTopicId: null,
   showStats: true,
 };

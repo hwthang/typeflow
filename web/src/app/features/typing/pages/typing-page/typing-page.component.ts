@@ -16,6 +16,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeyboardService } from '../../../../core/services/keyboard.service';
 import { StorageService } from '../../../../core/services/storage.service';
+import { CardPracticeComponent } from '../../../cards/pages/card-practice/card-practice.component';
+import { CardDeckService } from '../../../cards/services/card-deck.service';
 import { SettingsPanelComponent } from '../../components/settings-panel/settings-panel.component';
 import {
   TopicOption,
@@ -27,6 +29,7 @@ import { TypingResultsComponent } from '../../components/typing-results/typing-r
 import { TypingStatsComponent } from '../../components/typing-stats/typing-stats.component';
 import { ContentError } from '../../models/learning-content.model';
 import {
+  AppMode,
   ThemeName,
   TypingMode,
   TypingSettings,
@@ -51,6 +54,7 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
     TypingAreaComponent,
     TypingResultsComponent,
     SettingsPanelComponent,
+    CardPracticeComponent,
   ],
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
   template: `
@@ -66,7 +70,12 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
       <main class="flex flex-1 flex-col justify-center gap-8 py-8">
         <h1 class="sr-only">English Typing Practice</h1>
 
-        @if (loadStatus() === 'loading' || loadStatus() === 'idle') {
+        @if (settings().mode === 'cards') {
+          <app-card-practice
+            [topicId]="settings().cardTopicId"
+            (topicChange)="selectCardTopic($event)"
+          />
+        } @else if (loadStatus() === 'loading' || loadStatus() === 'idle') {
           <p class="text-center text-sub" role="status">Loading vocabulary…</p>
         } @else if (loadStatus() === 'error') {
           <div class="flex flex-col items-center gap-3 text-center" role="alert">
@@ -81,7 +90,7 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
         } @else {
           @if (engine.state() !== 'completed') {
             <app-typing-config
-              [mode]="settings().mode"
+              [mode]="typingMode()"
               [topics]="topicOptions()"
               [topicId]="settings().topicId"
               [durationSeconds]="settings().durationSeconds"
@@ -146,12 +155,11 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
 
       <footer class="flex flex-col items-center gap-1 text-center text-sm text-sub">
         <p>
-          <kbd>Alt</kbd>+<kbd>1</kbd> random · <kbd>Alt</kbd>+<kbd>2</kbd> topic ·
-          <kbd>Alt</kbd>+<kbd>3</kbd> duration · <kbd>Alt</kbd>+<kbd>4</kbd> stats ·
-          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> restart · <kbd>Esc</kbd> cancel · <kbd>Alt</kbd>+<kbd
-            >Enter</kbd
-          >
-          finish (no time limit) · <kbd>Tab</kbd> move between controls
+          <kbd>Alt</kbd>+<kbd>5</kbd> cards · <kbd>Alt</kbd>+<kbd>1</kbd> random ·
+          <kbd>Alt</kbd>+<kbd>2</kbd> topic · <kbd>Alt</kbd>+<kbd>3</kbd> duration ·
+          <kbd>Alt</kbd>+<kbd>4</kbd> stats · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> restart ·
+          <kbd>Esc</kbd> cancel · <kbd>Alt</kbd>+<kbd>Enter</kbd> finish (no time limit) ·
+          <kbd>Tab</kbd> move between controls
         </p>
         <p>The timer starts when you type the first character. Backspace fixes mistakes.</p>
       </footer>
@@ -176,6 +184,7 @@ export class TypingPageComponent implements OnInit {
   private readonly storage = inject(StorageService);
   private readonly contentGenerator = inject(ContentGeneratorService);
   private readonly progress = inject(VocabularyProgressService);
+  private readonly cardDecks = inject(CardDeckService);
   private readonly keyboard = inject(KeyboardService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -183,6 +192,10 @@ export class TypingPageComponent implements OnInit {
   protected readonly engine = inject(TypingEngineService);
 
   protected readonly settings = signal<TypingSettings>(this.storage.loadSettings());
+  /** Chế độ gõ tính giờ tương ứng; khi đang ở Cards thì phần gõ không hiển thị. */
+  protected readonly typingMode = computed<TypingMode>(() =>
+    this.settings().mode === 'topic' ? 'topic' : 'random',
+  );
   protected readonly settingsOpen = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly statusMessage = signal('');
@@ -283,11 +296,12 @@ export class TypingPageComponent implements OnInit {
 
     const unregister = this.keyboard.register([
       { code: 'Escape', action: () => this.handleEscape() },
-      { code: 'Enter', ctrl: true, action: () => this.restart() },
+      { code: 'Enter', ctrl: true, action: () => this.restartTypingTest() },
       { code: 'Digit1', alt: true, action: () => this.selectMode('random') },
       { code: 'Digit2', alt: true, action: () => this.selectMode('topic') },
       { code: 'Digit3', alt: true, action: () => this.config()?.focusDurationSelector() },
       { code: 'Digit4', alt: true, action: () => this.toggleStats() },
+      { code: 'Digit5', alt: true, action: () => this.selectMode('cards') },
       { code: 'Enter', alt: true, action: () => this.finishUnlimitedTest() },
     ]);
     this.destroyRef.onDestroy(unregister);
@@ -310,7 +324,11 @@ export class TypingPageComponent implements OnInit {
       });
   }
 
-  protected selectMode(mode: TypingMode): void {
+  protected selectCardTopic(cardTopicId: string): void {
+    this.settings.update((s) => ({ ...s, cardTopicId }));
+  }
+
+  protected selectMode(mode: AppMode): void {
     this.settings.update((s) => ({ ...s, mode, topicId: this.resolveTopicId(s.topicId) }));
     this.prepareNewTest();
   }
@@ -340,6 +358,7 @@ export class TypingPageComponent implements OnInit {
   /** Xóa toàn bộ tiến độ từ vựng; các lượt gõ sau bắt đầu lại từ vòng mới. */
   protected resetVocabularyProgress(): void {
     this.progress.resetAll();
+    this.cardDecks.resetAll();
     this.statusMessage.set('Vocabulary progress has been reset.');
   }
 
@@ -352,6 +371,13 @@ export class TypingPageComponent implements OnInit {
   protected restart(focusTyping = true): void {
     this.prepareNewTest();
     if (focusTyping) this.afterRender(() => this.area()?.focusInput());
+  }
+
+  /** Ctrl + Enter không áp dụng ở chế độ Cards. */
+  private restartTypingTest(): boolean {
+    if (this.settings().mode === 'cards') return false;
+    this.restart();
+    return true;
   }
 
   protected startNewRandomTest(): void {
@@ -409,6 +435,11 @@ export class TypingPageComponent implements OnInit {
     if (this.engine.state() === 'running') this.recordProgress();
 
     const { mode, topicId, durationSeconds } = this.settings();
+    if (mode === 'cards') {
+      this.engine.clearTypingSession();
+      this.errorMessage.set(null);
+      return;
+    }
     try {
       const request = { mode, topicId };
       // Ưu tiên các từ chưa gặp ở những lượt trước để đi hết toàn bộ chủ đề.
@@ -442,7 +473,8 @@ export class TypingPageComponent implements OnInit {
 
   /** Sinh thêm một lượt từ và nối vào cuối văn bản đang gõ. */
   private extendContent(): void {
-    const { mode, topicId } = this.settings();
+    const { topicId } = this.settings();
+    const mode = this.typingMode();
     const current = this.engine.content();
     try {
       const request = { mode, topicId };

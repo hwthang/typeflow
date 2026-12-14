@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ThemeName, TypingMode } from '../../models/typing-settings.model';
+import { AppMode, ThemeName } from '../../models/typing-settings.model';
 
 @Component({
   selector: 'app-typing-header',
@@ -43,15 +43,21 @@ import { ThemeName, TypingMode } from '../../models/typing-settings.model';
   `,
 })
 export class TypingHeaderComponent {
-  readonly mode = input.required<TypingMode>();
+  readonly mode = input.required<AppMode>();
   readonly theme = input.required<ThemeName>();
 
-  readonly modeChange = output<TypingMode>();
+  readonly modeChange = output<AppMode>();
   readonly themeToggle = output<void>();
   readonly settingsOpen = output<void>();
 
-  protected readonly modes: readonly { value: TypingMode; label: string; shortcut: string; icon: string }[] = [
+  protected readonly modes: readonly {
+    value: AppMode;
+    label: string;
+    shortcut: string;
+    icon: string;
+  }[] = [
     { value: 'random', label: 'Random', shortcut: 'Alt + 1', icon: 'fa-random' },
     { value: 'topic', label: 'Topic', shortcut: 'Alt + 2', icon: 'fa-tags' },
+    { value: 'cards', label: 'Cards', shortcut: 'Alt + 5', icon: 'fa-clone' },
   ];
 }

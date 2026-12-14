@@ -20,6 +20,7 @@ describe('StorageService', () => {
       durationSeconds: 120,
       mode: 'topic',
       topicId: 'business',
+      cardTopicId: null,
       showStats: false,
     } as const;
     service.saveSettings(settings);
@@ -32,6 +33,7 @@ describe('StorageService', () => {
       durationSeconds: 0,
       mode: 'random',
       topicId: null,
+      cardTopicId: null,
       showStats: true,
     } as const;
     service.saveSettings(settings);
