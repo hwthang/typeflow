@@ -74,6 +74,7 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
           <app-card-practice
             [topicId]="settings().cardTopicId"
             (topicChange)="selectCardTopic($event)"
+            (home)="selectMode('random')"
           />
         } @else if (loadStatus() === 'loading' || loadStatus() === 'idle') {
           <p class="text-center text-sub" role="status">Loading vocabulary…</p>

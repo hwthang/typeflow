@@ -20,6 +20,9 @@ import { CardTopic, CardTopicRef } from '../../models/card.model';
 import { CardContentService } from '../../services/card-content.service';
 import { CardDeckService } from '../../services/card-deck.service';
 
+/** Thời gian hiện card hoàn thành trước khi tự về trang chính. */
+export const RETURN_HOME_AFTER_SECONDS = 5;
+
 /** Chế độ Cards: chọn chủ đề và gõ lần lượt cho tới khi hết toàn bộ card. */
 @Component({
   selector: 'app-card-practice',
@@ -92,11 +95,21 @@ import { CardDeckService } from '../../services/card-deck.service';
             (completed)="complete()"
           />
         } @else {
-          <div class="flex flex-col items-center gap-3 py-8 text-center" role="status">
-            <p class="text-2xl text-correct">Topic completed: all {{ total() }} cards typed.</p>
-            <button type="button" class="tf-btn tf-btn-primary" (click)="restart()">
-              Play again
-            </button>
+          <div
+            class="mx-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-lg bg-surface px-6 py-10 text-center"
+            [class.my-auto]="focused()"
+            data-complete
+          >
+            <i class="fas fa-check-circle text-5xl text-correct" aria-hidden="true"></i>
+            <p class="text-3xl font-bold" role="status">Topic completed!</p>
+            <p class="text-sub">{{ topic()!.topicName }}: all {{ total() }} cards typed.</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" class="tf-btn tf-btn-primary" (click)="goHome()">
+                <i class="fas fa-home" aria-hidden="true"></i> Back to home
+              </button>
+              <button type="button" class="tf-btn" (click)="restart()">Play again</button>
+            </div>
+            <p class="text-sm text-sub">Returning to home in {{ secondsLeft() }}s.</p>
           </div>
         }
       }
@@ -113,6 +126,11 @@ export class CardPracticeComponent implements OnInit {
 
   readonly topicId = input<string | null>(null);
   readonly topicChange = output<string>();
+  /** Người dùng đã xong chủ đề và cần quay về trang chính. */
+  readonly home = output<void>();
+
+  protected readonly secondsLeft = signal(RETURN_HOME_AFTER_SECONDS);
+  private countdown: ReturnType<typeof setInterval> | undefined;
 
   private readonly view = viewChild(CardViewComponent);
 
@@ -129,6 +147,7 @@ export class CardPracticeComponent implements OnInit {
     ]);
     this.destroyRef.onDestroy(() => {
       unregister();
+      this.stopCountdown();
       this.leaveFullscreen();
     });
   }
@@ -166,6 +185,7 @@ export class CardPracticeComponent implements OnInit {
   }
 
   protected select(id: string): void {
+    this.stopCountdown();
     this.selectedId.set(id);
     this.failed.set(false);
     this.topic.set(null);
@@ -189,7 +209,27 @@ export class CardPracticeComponent implements OnInit {
 
   protected complete(): void {
     const topic = this.topic();
-    if (topic) this.decks.complete(topic.topicId);
+    if (!topic) return;
+    this.decks.complete(topic.topicId);
+    if (!this.current()) this.startCountdown();
+  }
+
+  protected goHome(): void {
+    this.stopCountdown();
+    this.home.emit();
+  }
+
+  private startCountdown(): void {
+    this.stopCountdown();
+    this.secondsLeft.set(RETURN_HOME_AFTER_SECONDS);
+    this.countdown = setInterval(() => {
+      this.secondsLeft.update((seconds) => seconds - 1);
+      if (this.secondsLeft() <= 0) this.goHome();
+    }, 1000);
+  }
+
+  private stopCountdown(): void {
+    clearInterval(this.countdown);
   }
 
   protected skip(): void {
@@ -203,6 +243,7 @@ export class CardPracticeComponent implements OnInit {
   protected restart(): void {
     const topic = this.topic();
     if (!topic) return;
+    this.stopCountdown();
     this.view()?.clear();
     this.decks.restart(topic.topicId, topic.items);
     this.focusCard();

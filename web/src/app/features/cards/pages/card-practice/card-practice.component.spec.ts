@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { DECKS_STORAGE_KEY, StorageService } from '../../../../core/services/storage.service';
 import { splitNote } from '../../utils/answer-matching.util';
-import { CardPracticeComponent } from './card-practice.component';
+import { CardPracticeComponent, RETURN_HOME_AFTER_SECONDS } from './card-practice.component';
 
 const items = [
   { id: 't-001', term: 'state school', meaning: 'trường công lập' },
@@ -30,6 +30,9 @@ describe('CardPracticeComponent', () => {
 
   it('advances when the shown side is typed, saves progress and completes the topic', async () => {
     const { fixture, element } = await setup();
+    const home = vi.fn();
+    fixture.componentInstance.home.subscribe(home);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 
     for (let step = 0; step < items.length; step++) {
       const deck = TestBed.inject(StorageService).loadDecks()['t'];
@@ -53,6 +56,10 @@ describe('CardPracticeComponent', () => {
     }
 
     expect(element.textContent).toContain('Topic completed');
+    expect(home).toHaveBeenCalledTimes(0);
+    vi.advanceTimersByTime(RETURN_HOME_AFTER_SECONDS * 1000);
+    expect(home).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
     expect(TestBed.inject(StorageService).loadDecks()['t'].done).toBe(2);
     expect(localStorage.getItem(DECKS_STORAGE_KEY)).not.toBeNull();
   });

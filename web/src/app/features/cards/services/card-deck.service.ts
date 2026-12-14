@@ -13,10 +13,11 @@ export class CardDeckService {
     return this.decks()[topicId] ?? null;
   }
 
-  /** Giữ lượt đang chơi dở nếu còn khớp dữ liệu, nếu không thì tạo lượt mới. */
+  /** Giữ lượt đang chơi dở nếu còn khớp dữ liệu; lượt đã xong hoặc đã cũ thì tạo lượt mới. */
   ensureDeck(topicId: string, items: readonly CardItem[]): void {
     const current = this.deck(topicId);
-    if (!current || !isDeckFor(current, items)) this.restart(topicId, items);
+    if (!current || !isDeckFor(current, items) || current.done === current.cards.length)
+      this.restart(topicId, items);
   }
 
   restart(topicId: string, items: readonly CardItem[]): void {
