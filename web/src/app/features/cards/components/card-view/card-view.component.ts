@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CardDirection, CardItem } from '../../models/card.model';
 import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-matching.util';
+import { maskTerm } from '../../utils/mask-term.util';
 
 /** Một card: thông tin phía đối ứng ở trên, chữ cần gõ ở dưới. */
 @Component({
@@ -25,9 +26,9 @@ import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-ma
         >
       </p>
       <p class="text-sub">{{ item().ipa }} · {{ item().partOfSpeech }}</p>
-      <p class="text-sm text-sub">{{ item().pattern }}</p>
-      @for (example of item().examples.slice(0, 2); track example) {
-        <p class="text-lg text-fg">{{ example }}</p>
+      <p class="text-sm text-sub">{{ hints().pattern }}</p>
+      @for (example of hints().examples; track $index) {
+        <p class="text-lg text-fg" data-example>{{ example }}</p>
       }
     </div>
 
@@ -35,7 +36,9 @@ import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-ma
       <span class="mb-3 block text-sm text-sub">
         {{ direction() === 'term' ? 'Type the English term' : 'Gõ nghĩa tiếng Việt' }}
       </span>
-      <span class="sr-only">{{ target().answer }}</span>
+      @if (!recall()) {
+        <span class="sr-only">{{ target().answer }}</span>
+      }
       <span class="block font-mono text-2xl md:text-4xl" aria-hidden="true" data-answer>
         @for (word of characters(); track $index) {
           <span class="inline-block">
@@ -45,7 +48,8 @@ import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-ma
                 [class.text-correct]="character.status === 'correct'"
                 [class.text-error]="character.status === 'incorrect'"
                 [class.underline]="character.status === 'incorrect'"
-                >{{ character.value }}</span
+                [class.invisible]="recall() && character.status === 'pending'"
+                >{{ recall() && character.status === 'incorrect' ? '_' : character.value }}</span
               >
             }
           </span>
@@ -62,7 +66,7 @@ import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-ma
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        [attr.aria-label]="'Type: ' + target().answer"
+        [attr.aria-label]="recall() ? 'Type the English term' : 'Type: ' + target().answer"
         [attr.lang]="direction() === 'term' ? 'en' : 'vi'"
         (input)="onInput()"
         (compositionend)="onInput()"
@@ -84,12 +88,25 @@ export class CardViewComponent {
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly typed = signal('');
 
+  /**
+   * Gõ tiếng Anh là bài nhớ lại từ: không hiện chữ mẫu mờ, chỉ hiện dần các ký tự đã gõ đúng. Ký tự
+   * sai hiện thành "_" để không lộ đáp án.
+   */
+  protected readonly recall = computed(() => this.direction() === 'term');
   protected readonly target = computed(() =>
     splitNote(this.direction() === 'term' ? this.item().term : this.item().meaning),
   );
   protected readonly characters = computed(() => compareAnswer(this.typed(), this.target().answer));
 
   protected readonly solved = computed(() => isCorrectAnswer(this.typed(), this.target().answer));
+
+  /** Cách dùng và ví dụ; khi đang nhớ lại từ thì che đáp án, gõ đúng mới hiện đầy đủ. */
+  protected readonly hints = computed(() => {
+    const { term, pattern, examples } = this.item();
+    const hide = this.recall() && !this.solved();
+    const show = (text: string) => (hide ? maskTerm(text, term) : text);
+    return { pattern: show(pattern), examples: examples.slice(0, 2).map(show) };
+  });
 
   focusInput(): void {
     this.field().nativeElement.focus();

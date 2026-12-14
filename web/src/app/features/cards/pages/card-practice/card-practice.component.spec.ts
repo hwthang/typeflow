@@ -84,6 +84,15 @@ describe('CardPracticeComponent', () => {
     expect(input.value).toBe('x');
   });
 
+  it('hides the guide letters only when the English term is typed', async () => {
+    const { element } = await setup();
+    const deck = TestBed.inject(StorageService).loadDecks()['t'];
+    const letters = element.querySelectorAll('[data-answer] span span');
+    const hidden = element.querySelectorAll('[data-answer] .invisible');
+
+    expect(hidden).toHaveLength(deck.cards[0].direction === 'term' ? letters.length : 0);
+  });
+
   it('keeps the same card while the answer is incomplete', async () => {
     const { fixture, element } = await setup();
     const input = element.querySelector('input')!;
