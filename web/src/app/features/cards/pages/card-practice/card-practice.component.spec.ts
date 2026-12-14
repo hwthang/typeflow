@@ -39,6 +39,17 @@ describe('CardPracticeComponent', () => {
       input.value = splitNote(card.direction === 'term' ? item.term : item.meaning).answer;
       input.dispatchEvent(new Event('input'));
       await fixture.whenStable();
+      // Gõ đúng nhưng chưa bấm Space: vẫn ở card hiện tại.
+      expect(TestBed.inject(StorageService).loadDecks()['t'].done).toBe(step);
+
+      // Xen kẽ hai cách kết thúc: Space và Enter.
+      if (step % 2 === 0) {
+        input.value += ' ';
+        input.dispatchEvent(new Event('input'));
+      } else {
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      }
+      await fixture.whenStable();
     }
 
     expect(element.textContent).toContain('Topic completed');

@@ -64,7 +64,14 @@ import { compareAnswer, isCorrectAnswer, splitNote } from '../../utils/answer-ma
         [attr.aria-label]="'Type: ' + target().answer"
         [attr.lang]="direction() === 'term' ? 'en' : 'vi'"
         (input)="onInput()"
+        (compositionend)="onInput()"
+        (keydown.enter)="onEnter($event)"
       />
+      <span class="mt-2 block min-h-6 text-sm text-correct" role="status">
+        @if (solved()) {
+          Correct. Press Space or Enter for the next card.
+        }
+      </span>
     </label>
   `,
 })
@@ -81,29 +88,42 @@ export class CardViewComponent {
   );
   protected readonly characters = computed(() => compareAnswer(this.typed(), this.target().answer));
 
+  protected readonly solved = computed(() => isCorrectAnswer(this.typed(), this.target().answer));
+
   focusInput(): void {
     this.field().nativeElement.focus();
   }
 
-  /**
-   * Xóa ô nhập trước khi sang card mới. Blur trước để bộ gõ (IME) chốt phần đang soạn, tránh chữ
-   * của card cũ rơi sang card sau.
-   */
+  /** Xóa ô nhập trước khi sang card mới. */
   clear(): void {
     const element = this.field().nativeElement;
-    const focused = element.ownerDocument.activeElement === element;
-    if (focused) element.blur();
     element.value = '';
     this.typed.set('');
-    if (focused) element.focus();
   }
 
+  /**
+   * Chỉ sang card mới khi đáp án đúng và được kết thúc bằng Space hoặc Enter.
+   *
+   * Lý do: bộ gõ tiếng Việt (Unikey, IME của hệ điều hành) tự nhớ từ đang gõ, trang web không xóa
+   * được bộ nhớ đó. Nếu tự chuyển card ngay ở chữ cuối, chữ của card mới bị ghép vào từ cũ và
+   * không bỏ dấu được. Space và Enter làm bộ gõ bắt đầu một từ mới.
+   */
   protected onInput(): void {
     const value = this.field().nativeElement.value;
     this.typed.set(value);
-    if (isCorrectAnswer(value, this.target().answer)) {
-      this.clear();
-      this.completed.emit();
-    }
+    if (/\s$/.test(value)) this.advance();
+  }
+
+  protected onEnter(event: Event): void {
+    // Enter đang dùng để chốt chữ của IME thì chưa phải là lệnh sang card.
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    this.advance();
+  }
+
+  private advance(): void {
+    if (!this.solved()) return;
+    this.clear();
+    this.completed.emit();
   }
 }
