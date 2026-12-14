@@ -155,8 +155,10 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
 
       <footer class="flex flex-col items-center gap-1 text-center text-sm text-sub">
         <p>
-          <kbd>Alt</kbd>+<kbd>5</kbd> cards · <kbd>Alt</kbd>+<kbd>1</kbd> random ·
-          <kbd>Alt</kbd>+<kbd>2</kbd> topic · <kbd>Alt</kbd>+<kbd>3</kbd> duration ·
+          <kbd>Alt</kbd>+<kbd>5</kbd> cards · <kbd>Esc</kbd> focus (cards) · <kbd>Alt</kbd>+<kbd
+            >1</kbd
+          >
+          random · <kbd>Alt</kbd>+<kbd>2</kbd> topic · <kbd>Alt</kbd>+<kbd>3</kbd> duration ·
           <kbd>Alt</kbd>+<kbd>4</kbd> stats · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> restart ·
           <kbd>Esc</kbd> cancel · <kbd>Alt</kbd>+<kbd>Enter</kbd> finish (no time limit) ·
           <kbd>Tab</kbd> move between controls

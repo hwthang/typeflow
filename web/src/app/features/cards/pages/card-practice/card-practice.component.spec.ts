@@ -57,6 +57,26 @@ describe('CardPracticeComponent', () => {
     expect(localStorage.getItem(DECKS_STORAGE_KEY)).not.toBeNull();
   });
 
+  it('toggles focus mode with Esc and keeps what was typed', async () => {
+    const { fixture, element } = await setup();
+    const section = element.querySelector('section')!;
+    const input = element.querySelector('input')!;
+    input.value = 'x';
+    const pressEscape = async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+      await fixture.whenStable();
+    };
+
+    await pressEscape();
+    expect(section.classList).toContain('fixed');
+    expect(element.textContent).toContain('Exit');
+
+    await pressEscape();
+    expect(section.classList).not.toContain('fixed');
+    expect(element.querySelector('input')).toBe(input);
+    expect(input.value).toBe('x');
+  });
+
   it('keeps the same card while the answer is incomplete', async () => {
     const { fixture, element } = await setup();
     const input = element.querySelector('input')!;

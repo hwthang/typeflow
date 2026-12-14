@@ -13,6 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DOCUMENT } from '@angular/common';
+import { KeyboardService } from '../../../../core/services/keyboard.service';
 import { CardViewComponent } from '../../components/card-view/card-view.component';
 import { CardTopic, CardTopicRef } from '../../models/card.model';
 import { CardContentService } from '../../services/card-content.service';
@@ -23,9 +25,25 @@ import { CardDeckService } from '../../services/card-deck.service';
   selector: 'app-card-practice',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CardViewComponent],
+  host: { '(document:fullscreenchange)': 'onFullscreenChange()' },
   template: `
-    <section aria-label="Card practice" class="flex flex-col gap-4">
-      <div role="group" aria-label="Card topic" class="flex flex-wrap justify-center gap-1">
+    <section
+      aria-label="Card practice"
+      class="flex flex-col gap-4"
+      [class]="focused() ? 'fixed inset-0 z-50 overflow-y-auto bg-bg px-4 py-6 sm:px-8' : ''"
+    >
+      @if (focused()) {
+        <button type="button" class="tf-btn self-end" (click)="exitFocus()">
+          <i class="fas fa-compress" aria-hidden="true"></i> Exit <kbd>Esc</kbd>
+        </button>
+      }
+
+      <div
+        role="group"
+        aria-label="Card topic"
+        class="flex flex-wrap justify-center gap-1"
+        [class.hidden]="focused()"
+      >
         @for (option of topics(); track option.id) {
           <button
             type="button"
@@ -46,7 +64,7 @@ import { CardDeckService } from '../../services/card-deck.service';
       } @else if (!topic()) {
         <p class="text-center text-sub" role="status">Loading cards…</p>
       } @else {
-        <div class="flex flex-wrap items-center justify-center gap-4">
+        <div class="flex flex-wrap items-center justify-center gap-4" [class.hidden]="focused()">
           <p class="text-sub" data-progress>
             <span class="text-2xl text-accent">{{ done() }}</span> / {{ total() }} cards
           </p>
@@ -58,10 +76,21 @@ import { CardDeckService } from '../../services/card-deck.service';
           <button type="button" class="tf-btn" (click)="restart()">
             <i class="fas fa-redo-alt" aria-hidden="true"></i> Restart topic
           </button>
+          <button type="button" class="tf-btn" title="Esc" (click)="enterFocus(true)">
+            <i class="fas fa-expand" aria-hidden="true"></i> Focus
+          </button>
         </div>
 
+        <!-- Khi tập trung, card và ô gõ được canh giữa theo chiều dọc. -->
         @if (current(); as card) {
-          <app-card-view [item]="card.item" [direction]="card.direction" (completed)="complete()" />
+          <app-card-view
+            class="w-full"
+            [class.m-auto]="focused()"
+            [class.max-w-5xl]="focused()"
+            [item]="card.item"
+            [direction]="card.direction"
+            (completed)="complete()"
+          />
         } @else {
           <div class="flex flex-col items-center gap-3 py-8 text-center" role="status">
             <p class="text-2xl text-correct">Topic completed: all {{ total() }} cards typed.</p>
@@ -79,6 +108,8 @@ export class CardPracticeComponent implements OnInit {
   private readonly decks = inject(CardDeckService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly keyboard = inject(KeyboardService);
 
   readonly topicId = input<string | null>(null);
   readonly topicChange = output<string>();
@@ -89,6 +120,18 @@ export class CardPracticeComponent implements OnInit {
   protected readonly selectedId = signal<string | null>(null);
   protected readonly topic = signal<CardTopic | null>(null);
   protected readonly failed = signal(false);
+  /** Chế độ tập trung: chỉ còn card và ô gõ, phủ toàn bộ cửa sổ. */
+  protected readonly focused = signal(false);
+
+  constructor() {
+    const unregister = this.keyboard.register([
+      { code: 'Escape', action: () => (this.focused() ? this.exitFocus() : this.enterFocus()) },
+    ]);
+    this.destroyRef.onDestroy(() => {
+      unregister();
+      this.leaveFullscreen();
+    });
+  }
 
   private readonly deck = computed(() => {
     const topic = this.topic();
@@ -163,6 +206,34 @@ export class CardPracticeComponent implements OnInit {
     this.view()?.clear();
     this.decks.restart(topic.topicId, topic.items);
     this.focusCard();
+  }
+
+  /**
+   * @param fullscreen xin thêm toàn màn hình thật. Trình duyệt chỉ chấp nhận sau một cú bấm, không
+   * chấp nhận từ phím Esc, nên Esc chỉ bật giao diện tập trung trong cửa sổ.
+   */
+  protected enterFocus(fullscreen = false): void {
+    this.focused.set(true);
+    // Bị từ chối (hoặc trình duyệt không hỗ trợ) thì vẫn giữ giao diện tập trung.
+    if (fullscreen) this.document.documentElement.requestFullscreen?.()?.catch(() => undefined);
+    this.focusCard();
+  }
+
+  protected exitFocus(): void {
+    this.focused.set(false);
+    this.leaveFullscreen();
+    this.focusCard();
+  }
+
+  /** Đang toàn màn hình thì Esc do trình duyệt xử lý; ta rời chế độ tập trung theo. */
+  protected onFullscreenChange(): void {
+    if (!this.document.fullscreenElement && this.focused()) this.exitFocus();
+  }
+
+  private leaveFullscreen(): void {
+    if (this.document.fullscreenElement) {
+      this.document.exitFullscreen().catch(() => undefined);
+    }
   }
 
   private focusCard(): void {
