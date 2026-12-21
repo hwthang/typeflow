@@ -21,6 +21,7 @@ describe('StorageService', () => {
       mode: 'topic',
       topicId: 'business',
       cardTopicId: null,
+      cardMode: 'mixed',
       showStats: false,
     } as const;
     service.saveSettings(settings);
@@ -34,6 +35,7 @@ describe('StorageService', () => {
       mode: 'random',
       topicId: null,
       cardTopicId: null,
+      cardMode: 'mixed',
       showStats: true,
     } as const;
     service.saveSettings(settings);
@@ -74,7 +76,12 @@ describe('StorageService', () => {
   it('falls back per field when values are invalid', () => {
     localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ theme: 'light', durationSeconds: 999, mode: 'nonsense', topicId: '<script>' }),
+      JSON.stringify({
+        theme: 'light',
+        durationSeconds: 999,
+        mode: 'nonsense',
+        topicId: '<script>',
+      }),
     );
     expect(service.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' });
   });

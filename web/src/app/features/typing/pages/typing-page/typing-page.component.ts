@@ -16,6 +16,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeyboardService } from '../../../../core/services/keyboard.service';
 import { StorageService } from '../../../../core/services/storage.service';
+import { CardMode } from '../../../cards/models/card.model';
 import { CardPracticeComponent } from '../../../cards/pages/card-practice/card-practice.component';
 import { CardDeckService } from '../../../cards/services/card-deck.service';
 import { SettingsPanelComponent } from '../../components/settings-panel/settings-panel.component';
@@ -74,6 +75,8 @@ const EXTEND_WHEN_REMAINING_BELOW = 500;
           <app-card-practice
             [topicId]="settings().cardTopicId"
             (topicChange)="selectCardTopic($event)"
+            [cardMode]="settings().cardMode"
+            (cardModeChange)="selectCardMode($event)"
             (home)="selectMode('random')"
           />
         } @else if (loadStatus() === 'loading' || loadStatus() === 'idle') {
@@ -325,6 +328,10 @@ export class TypingPageComponent implements OnInit {
         this.prepareNewTest();
         this.afterRender(() => this.area()?.focusInput());
       });
+  }
+
+  protected selectCardMode(cardMode: CardMode): void {
+    this.settings.update((s) => ({ ...s, cardMode }));
   }
 
   protected selectCardTopic(cardTopicId: string): void {

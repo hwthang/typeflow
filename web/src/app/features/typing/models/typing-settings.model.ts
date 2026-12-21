@@ -1,3 +1,5 @@
+import { CardMode } from '../../cards/models/card.model';
+
 export type TypingMode = 'random' | 'topic';
 /** Chế độ của ứng dụng: hai chế độ gõ tính giờ và chế độ card. */
 export type AppMode = TypingMode | 'cards';
@@ -30,6 +32,8 @@ export interface TypingSettings {
   readonly mode: AppMode;
   /** Chủ đề card được chọn lần cuối. */
   readonly cardTopicId: string | null;
+  /** Cách chơi card được chọn lần cuối. */
+  readonly cardMode: CardMode;
   /** Topic được chọn lần cuối (chỉ dùng ở Topic Mode). */
   readonly topicId: string | null;
   /** Hiện WPM và accuracy trong lúc gõ (thời gian luôn hiển thị). */
@@ -42,5 +46,6 @@ export const DEFAULT_SETTINGS: TypingSettings = {
   mode: 'random',
   topicId: null,
   cardTopicId: null,
+  cardMode: 'mixed',
   showStats: true,
 };

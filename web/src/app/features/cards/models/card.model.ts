@@ -23,6 +23,21 @@ export interface CardTopic {
 /** Phía người dùng phải gõ: thuật ngữ tiếng Anh hoặc nghĩa tiếng Việt. */
 export type CardDirection = 'term' | 'meaning';
 
+/** Cách chơi: chỉ gõ thuật ngữ, chỉ gõ nghĩa, hoặc trộn cả hai. */
+export type CardMode = CardDirection | 'mixed';
+
+export interface CardModeOption {
+  readonly value: CardMode;
+  readonly label: string;
+  readonly hint: string;
+}
+
+export const CARD_MODES: readonly CardModeOption[] = [
+  { value: 'term', label: 'Meaning → English', hint: 'See the meaning, type the English' },
+  { value: 'meaning', label: 'English → Meaning', hint: 'See the English, type the meaning' },
+  { value: 'mixed', label: 'Mixed', hint: 'Both directions, shuffled' },
+];
+
 export interface DeckCard {
   readonly id: string;
   readonly direction: CardDirection;

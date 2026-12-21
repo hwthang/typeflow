@@ -1,6 +1,6 @@
 import { CardItem } from '../models/card.model';
 import { compareAnswer, isCorrectAnswer, splitNote } from './answer-matching.util';
-import { createDeck, isDeckFor, skipCurrent } from './card-deck.util';
+import { createDeck, deckKey, isDeckFor, skipCurrent } from './card-deck.util';
 
 const items: CardItem[] = Array.from({ length: 200 }, (_, i) => ({
   id: `c-${i}`,
@@ -49,6 +49,20 @@ describe('card deck', () => {
     expect(deck.cards.filter((card) => card.direction === 'term')).toHaveLength(100);
     const firstHalf = deck.cards.slice(0, 100);
     expect(new Set(firstHalf.map((card) => card.direction)).size).toBe(2);
+  });
+
+  it('asks every card in one direction in the single-direction modes', () => {
+    expect(createDeck(items, 'term').cards.every((card) => card.direction === 'term')).toBe(true);
+    expect(createDeck(items, 'meaning').cards.every((card) => card.direction === 'meaning')).toBe(
+      true,
+    );
+  });
+
+  it('keeps separate progress per topic and mode, and the old key for mixed', () => {
+    expect(deckKey('basic-a1', 'mixed')).toBe('basic-a1');
+    expect(
+      new Set([deckKey('t', 'term'), deckKey('t', 'meaning'), deckKey('t', 'mixed')]).size,
+    ).toBe(3);
   });
 
   it('changes the typed side between plays', () => {

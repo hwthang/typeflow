@@ -8,6 +8,10 @@ const IGNORED = new Set(['a', 'an', 'the', 'something', 'someone', 'somebody', '
 
 /** Dạng bất quy tắc của những từ có trong bộ card. */
 const IRREGULAR: Readonly<Record<string, string>> = {
+  become: 'became',
+  begin: 'began begun',
+  blow: 'blew blown',
+  bread: 'breads',
   break: 'broke broken',
   breed: 'bred',
   bring: 'brought',
@@ -22,23 +26,36 @@ const IRREGULAR: Readonly<Record<string, string>> = {
   draw: 'drew drawn',
   drive: 'drove driven',
   fall: 'fell fallen',
+  feed: 'fed',
+  feel: 'felt',
+  fight: 'fought',
   find: 'found',
+  forget: 'forgot forgotten',
   get: 'got gotten',
   give: 'gave given',
   go: 'went gone goes',
   graze: 'overgrazing overgrazed',
   grow: 'grew grown',
-  invasive: 'non-invasive',
+  hang: 'hung',
+  have: 'had has',
+  hide: 'hid hidden',
   hold: 'held',
+  invasive: 'non-invasive',
   keep: 'kept',
+  knee: 'knees',
+  knife: 'knives',
   know: 'knew known',
   lay: 'laid',
+  leaf: 'leaves',
   learn: 'learnt',
   leave: 'left',
+  lend: 'lent',
   lose: 'lost',
   make: 'made',
   meet: 'met',
   midwife: 'midwives',
+  mind: 'minds',
+  ought: 'ought',
   override: 'overrode overridden',
   pay: 'paid',
   rise: 'rose risen',
@@ -46,15 +63,20 @@ const IRREGULAR: Readonly<Record<string, string>> = {
   see: 'saw seen',
   sell: 'sold',
   send: 'sent',
+  shine: 'shone',
+  shoot: 'shot',
+  sink: 'sank sunk',
   sit: 'sat',
   speak: 'spoke spoken',
   spend: 'spent',
   stand: 'stood',
+  steal: 'stole stolen',
   strike: 'struck',
   syllabus: 'syllabi',
   take: 'took taken',
   teach: 'taught',
   thesis: 'theses',
+  thief: 'thieves',
   think: 'thought',
   throw: 'threw thrown',
   wear: 'wore worn',
@@ -67,7 +89,9 @@ function wordForms(word: string): Set<string> {
   const bases = [word];
   // Thuật ngữ ở số nhiều ("tuition fees") cũng phải che được dạng số ít.
   if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) bases.push(word.slice(0, -1));
-  if (word.includes('is')) bases.push(word.replace(/is(e|ation)/, 'iz$1'));
+  // Anh – Mỹ: organise/organize.
+  if (/is(e|ation)/.test(word)) bases.push(word.replace(/is(e|ation)/, 'iz$1'));
+  if (/iz(e|ation)/.test(word)) bases.push(word.replace(/iz(e|ation)/, 'is$1'));
 
   const forms = new Set<string>(IRREGULAR[word]?.split(' ') ?? []);
   for (const base of bases) {
@@ -82,6 +106,7 @@ function wordForms(word: string): Set<string> {
     if (base.endsWith('e')) {
       for (const suffix of ['ing', 'or', 'ors']) forms.add(base.slice(0, -1) + suffix);
     }
+    if (/(?:fe?)$/.test(base)) forms.add(base.replace(/fe?$/, 'ves'));
     if (/[^aeiou]y$/.test(base)) {
       for (const suffix of ['ies', 'ied', 'ier']) forms.add(base.slice(0, -1) + suffix);
     }
@@ -124,12 +149,12 @@ function findPhrases(tokens: readonly Token[], words: readonly Set<string>[]): S
 export function maskTerm(text: string, term: string): string {
   const words = term
     .toLowerCase()
-    .split(/\s+/)
+    .split(/[\s-]+/)
     .filter((word) => word && !IGNORED.has(word))
     .map((word) => ({ word, forms: wordForms(word) }));
   if (words.length === 0) return text;
 
-  const tokens: Token[] = Array.from(text.matchAll(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu), (m) => ({
+  const tokens: Token[] = Array.from(text.matchAll(/[\p{L}\p{N}]+/gu), (m) => ({
     value: m[0].toLowerCase(),
     start: m.index,
     end: m.index + m[0].length,

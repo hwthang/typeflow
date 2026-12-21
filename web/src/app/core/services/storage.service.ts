@@ -45,6 +45,10 @@ export class StorageService {
       durationSeconds: duration?.seconds ?? DEFAULT_SETTINGS.durationSeconds,
       topicId: id(raw['topicId']),
       cardTopicId: id(raw['cardTopicId']),
+      cardMode:
+        raw['cardMode'] === 'term' || raw['cardMode'] === 'meaning' || raw['cardMode'] === 'mixed'
+          ? raw['cardMode']
+          : DEFAULT_SETTINGS.cardMode,
       showStats:
         typeof raw['showStats'] === 'boolean' ? raw['showStats'] : DEFAULT_SETTINGS.showStats,
     };

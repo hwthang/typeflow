@@ -16,9 +16,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { KeyboardService } from '../../../../core/services/keyboard.service';
 import { CardViewComponent } from '../../components/card-view/card-view.component';
-import { CardTopic, CardTopicRef } from '../../models/card.model';
+import { CARD_MODES, CardMode, CardTopic, CardTopicRef } from '../../models/card.model';
 import { CardContentService } from '../../services/card-content.service';
 import { CardDeckService } from '../../services/card-deck.service';
+import { deckKey } from '../../utils/card-deck.util';
 
 /** Thời gian hiện card hoàn thành trước khi tự về trang chính. */
 export const RETURN_HOME_AFTER_SECONDS = 5;
@@ -55,6 +56,26 @@ export const RETURN_HOME_AFTER_SECONDS = 5;
             (click)="select(option.id)"
           >
             {{ option.name }}
+          </button>
+        }
+      </div>
+
+      <div
+        role="group"
+        aria-label="Card mode"
+        class="flex flex-wrap justify-center gap-1"
+        [class.hidden]="focused()"
+      >
+        @for (option of modes; track option.value) {
+          <button
+            type="button"
+            class="tf-btn"
+            data-card-mode
+            [attr.aria-pressed]="option.value === mode()"
+            [title]="option.hint"
+            (click)="setMode(option.value)"
+          >
+            {{ option.label }}
           </button>
         }
       </div>
@@ -126,9 +147,13 @@ export class CardPracticeComponent implements OnInit {
 
   readonly topicId = input<string | null>(null);
   readonly topicChange = output<string>();
+  readonly cardMode = input<CardMode>('mixed');
+  readonly cardModeChange = output<CardMode>();
   /** Người dùng đã xong chủ đề và cần quay về trang chính. */
   readonly home = output<void>();
 
+  protected readonly modes = CARD_MODES;
+  protected readonly mode = signal<CardMode>('mixed');
   protected readonly secondsLeft = signal(RETURN_HOME_AFTER_SECONDS);
   private countdown: ReturnType<typeof setInterval> | undefined;
 
@@ -152,9 +177,14 @@ export class CardPracticeComponent implements OnInit {
     });
   }
 
-  private readonly deck = computed(() => {
+  /** Khóa lượt chơi của chủ đề và cách chơi đang chọn. */
+  private readonly key = computed(() => {
     const topic = this.topic();
-    return topic ? this.decks.deck(topic.topicId) : null;
+    return topic ? deckKey(topic.topicId, this.mode()) : null;
+  });
+  private readonly deck = computed(() => {
+    const key = this.key();
+    return key ? this.decks.deck(key) : null;
   });
   protected readonly done = computed(() => this.deck()?.done ?? 0);
   protected readonly total = computed(() => this.deck()?.cards.length ?? 0);
@@ -166,6 +196,7 @@ export class CardPracticeComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.mode.set(this.cardMode());
     this.load();
   }
 
@@ -184,6 +215,17 @@ export class CardPracticeComponent implements OnInit {
       });
   }
 
+  protected setMode(mode: CardMode): void {
+    const topic = this.topic();
+    if (!topic || mode === this.mode()) return;
+    this.stopCountdown();
+    this.view()?.clear();
+    this.mode.set(mode);
+    this.cardModeChange.emit(mode);
+    this.decks.ensureDeck(deckKey(topic.topicId, mode), topic.items, mode);
+    this.focusCard();
+  }
+
   protected select(id: string): void {
     this.stopCountdown();
     this.selectedId.set(id);
@@ -197,7 +239,7 @@ export class CardPracticeComponent implements OnInit {
         next: (topic) => {
           // Bỏ qua phản hồi đến muộn nếu người dùng đã chọn chủ đề khác.
           if (this.selectedId() !== id) return;
-          this.decks.ensureDeck(id, topic.items);
+          this.decks.ensureDeck(deckKey(id, this.mode()), topic.items, this.mode());
           this.topic.set(topic);
           this.focusCard();
         },
@@ -208,9 +250,9 @@ export class CardPracticeComponent implements OnInit {
   }
 
   protected complete(): void {
-    const topic = this.topic();
-    if (!topic) return;
-    this.decks.complete(topic.topicId);
+    const key = this.key();
+    if (!key) return;
+    this.decks.complete(key);
     if (!this.current()) this.startCountdown();
   }
 
@@ -233,10 +275,10 @@ export class CardPracticeComponent implements OnInit {
   }
 
   protected skip(): void {
-    const topic = this.topic();
-    if (!topic) return;
+    const key = this.key();
+    if (!key) return;
     this.view()?.clear();
-    this.decks.skip(topic.topicId);
+    this.decks.skip(key);
     this.focusCard();
   }
 
@@ -245,7 +287,7 @@ export class CardPracticeComponent implements OnInit {
     if (!topic) return;
     this.stopCountdown();
     this.view()?.clear();
-    this.decks.restart(topic.topicId, topic.items);
+    this.decks.restart(deckKey(topic.topicId, this.mode()), topic.items, this.mode());
     this.focusCard();
   }
 

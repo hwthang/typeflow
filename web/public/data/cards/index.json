@@ -3,5 +3,11 @@
   {"id":"environment-climate","name":"Environment & Climate"},
   {"id":"technology-digital-life","name":"Technology & Digital Life"},
   {"id":"health-well-being","name":"Health & Well-being"},
-  {"id":"work-employment","name":"Work & Employment"}
+  {"id":"work-employment","name":"Work & Employment"},
+  {"id":"basic-a1","name":"Basic A1"},
+  {"id":"basic-a2","name":"Basic A2"},
+  {"id":"basic-b1","name":"Basic B1"},
+  {"id":"basic-b2","name":"Basic B2"},
+  {"id":"basic-c1","name":"Basic C1"},
+  {"id":"basic-c2","name":"Basic C2"}
 ]

@@ -1,16 +1,33 @@
 import { shuffleArray } from '../../typing/utils/shuffle.util';
-import { CardDirection, CardItem, Deck } from '../models/card.model';
+import { CardDirection, CardItem, CardMode, Deck } from '../models/card.model';
 
 /**
- * Tạo lượt chơi mới: mỗi từ xuất hiện đúng một lần theo thứ tự ngẫu nhiên, một nửa phải gõ thuật ngữ
- * và một nửa phải gõ nghĩa. Danh sách hướng được xáo độc lập với thứ tự từ, nên mỗi lượt một từ có
- * thể bị hỏi theo hướng khác và hai hướng trộn lẫn nhau.
+ * Khóa lưu lượt chơi: mỗi cặp (chủ đề, cách chơi) có tiến độ riêng. Chế độ trộn giữ khóa cũ là id
+ * chủ đề để không mất tiến độ đã lưu trước khi có các cách chơi.
  */
-export function createDeck(items: readonly CardItem[], random: () => number = Math.random): Deck {
-  const directions = shuffleArray(
-    items.map((_, i): CardDirection => (i % 2 === 0 ? 'term' : 'meaning')),
-    random,
-  );
+export function deckKey(topicId: string, mode: CardMode): string {
+  return mode === 'mixed' ? topicId : `${mode}-${topicId}`;
+}
+
+/**
+ * Tạo lượt chơi mới: mỗi từ xuất hiện đúng một lần theo thứ tự ngẫu nhiên.
+ *
+ * Chế độ trộn: một nửa phải gõ thuật ngữ, một nửa phải gõ nghĩa. Danh sách hướng được xáo độc lập
+ * với thứ tự từ, nên mỗi lượt một từ có thể bị hỏi theo hướng khác và hai hướng trộn lẫn nhau.
+ * Hai chế độ còn lại dùng một hướng cho mọi card.
+ */
+export function createDeck(
+  items: readonly CardItem[],
+  mode: CardMode = 'mixed',
+  random: () => number = Math.random,
+): Deck {
+  const directions =
+    mode === 'mixed'
+      ? shuffleArray(
+          items.map((_, i): CardDirection => (i % 2 === 0 ? 'term' : 'meaning')),
+          random,
+        )
+      : items.map((): CardDirection => mode);
   return {
     cards: shuffleArray(items, random).map((item, i) => ({
       id: item.id,

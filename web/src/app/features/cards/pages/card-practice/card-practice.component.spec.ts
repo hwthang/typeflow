@@ -93,6 +93,23 @@ describe('CardPracticeComponent', () => {
     expect(hidden).toHaveLength(deck.cards[0].direction === 'term' ? letters.length : 0);
   });
 
+  it('plays one direction only and keeps the progress of each mode apart', async () => {
+    const { fixture, element } = await setup();
+    const store = TestBed.inject(StorageService);
+    const modeButton = (label: string) =>
+      [...element.querySelectorAll<HTMLButtonElement>('[data-card-mode]')].find((b) =>
+        b.textContent!.includes(label),
+      )!;
+
+    modeButton('English → Meaning').click();
+    await fixture.whenStable();
+    const decks = store.loadDecks();
+
+    expect(decks['meaning-t'].cards.every((card) => card.direction === 'meaning')).toBe(true);
+    expect(decks['t']).toBeDefined();
+    expect(modeButton('English → Meaning').getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('keeps the same card while the answer is incomplete', async () => {
     const { fixture, element } = await setup();
     const input = element.querySelector('input')!;
