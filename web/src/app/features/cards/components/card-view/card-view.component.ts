@@ -89,16 +89,18 @@ import { maskTerm } from '../../utils/mask-term.util';
 export class CardViewComponent {
   readonly item = input.required<CardItem>();
   readonly direction = input.required<CardDirection>();
+  /** Luôn hiện chữ mẫu mờ, kể cả khi gõ tiếng Anh (dùng cho câu lệnh prompt dài, cần nhìn theo để gõ). */
+  readonly guided = input(false);
   readonly completed = output<void>();
 
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly typed = signal('');
 
   /**
-   * Gõ tiếng Anh là bài nhớ lại từ: không hiện chữ mẫu mờ, chỉ hiện dần các ký tự đã gõ đúng. Ký tự
+   * Gõ tiếng Anh là bài nhớ lại từ (trừ khi `guided`): không hiện chữ mẫu mờ, chỉ hiện dần các ký tự đã gõ đúng. Ký tự
    * sai hiện thành "_" để không lộ đáp án.
    */
-  protected readonly recall = computed(() => this.direction() === 'term');
+  protected readonly recall = computed(() => this.direction() === 'term' && !this.guided());
   protected readonly target = computed(() =>
     splitNote(this.direction() === 'term' ? this.item().term : this.item().meaning),
   );

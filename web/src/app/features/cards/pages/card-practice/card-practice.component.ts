@@ -113,6 +113,7 @@ export const RETURN_HOME_AFTER_SECONDS = 5;
             [class.max-w-5xl]="focused()"
             [item]="card.item"
             [direction]="card.direction"
+            [guided]="topic()!.topicId === guidedTopicId"
             (completed)="complete()"
           />
         } @else {
@@ -152,6 +153,8 @@ export class CardPracticeComponent implements OnInit {
   /** Người dùng đã xong chủ đề và cần quay về trang chính. */
   readonly home = output<void>();
 
+  /** Chủ đề câu prompt: luôn hiện hướng dẫn gõ theo. */
+  protected readonly guidedTopicId = 'coding-prompts';
   protected readonly modes = CARD_MODES;
   protected readonly mode = signal<CardMode>('mixed');
   protected readonly secondsLeft = signal(RETURN_HOME_AFTER_SECONDS);
