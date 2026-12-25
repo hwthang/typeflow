@@ -20,12 +20,13 @@ import { maskTerm } from '../../utils/mask-term.util';
     <div class="mb-4 flex min-h-[11rem] flex-col justify-center gap-1 text-center">
       <p>
         <mark
-          class="inline-block rounded-lg bg-accent px-5 py-2 text-4xl font-bold text-bg md:text-5xl"
+          class="inline-block rounded-lg bg-accent px-5 py-2 font-bold text-bg"
+          [class]="long() ? 'text-2xl md:text-4xl' : 'text-4xl md:text-5xl'"
           data-prompt
           >{{ direction() === 'term' ? item().meaning : item().term }}</mark
         >
       </p>
-      <p class="text-sub">{{ item().ipa }} · {{ item().partOfSpeech }}</p>
+      <p class="text-sub">{{ subtitle() }}</p>
       <p class="text-sm text-sub">{{ hints().pattern }}</p>
       @for (example of hints().examples; track $index) {
         <p class="text-lg text-fg" data-example>{{ example }}</p>
@@ -39,7 +40,12 @@ import { maskTerm } from '../../utils/mask-term.util';
       @if (!recall()) {
         <span class="sr-only">{{ target().answer }}</span>
       }
-      <span class="block font-mono text-2xl md:text-4xl" aria-hidden="true" data-answer>
+      <span
+        class="block font-mono"
+        [class]="long() ? 'text-xl md:text-2xl' : 'text-2xl md:text-4xl'"
+        aria-hidden="true"
+        data-answer
+      >
         @for (word of characters(); track $index) {
           <span class="inline-block">
             @for (character of word; track $index) {
@@ -99,6 +105,16 @@ export class CardViewComponent {
   protected readonly characters = computed(() => compareAnswer(this.typed(), this.target().answer));
 
   protected readonly solved = computed(() => isCorrectAnswer(this.typed(), this.target().answer));
+
+  /** Phiên âm và từ loại; bỏ phần nào để trống (ví dụ câu không có phiên âm). */
+  protected readonly subtitle = computed(() =>
+    [this.item().ipa, this.item().partOfSpeech].filter(Boolean).join(' · '),
+  );
+
+  /** Câu dài (nhiều từ) dùng cỡ chữ nhỏ hơn để vừa khung và không phải cuộn. */
+  protected readonly long = computed(
+    () => Math.max(this.item().term.length, this.item().meaning.length) > 40,
+  );
 
   /** Cách dùng và ví dụ; khi đang nhớ lại từ thì che đáp án, gõ đúng mới hiện đầy đủ. */
   protected readonly hints = computed(() => {

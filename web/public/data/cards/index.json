@@ -9,5 +9,6 @@
   {"id":"basic-b1","name":"Basic B1"},
   {"id":"basic-b2","name":"Basic B2"},
   {"id":"basic-c1","name":"Basic C1"},
-  {"id":"basic-c2","name":"Basic C2"}
+  {"id":"basic-c2","name":"Basic C2"},
+  {"id":"coding-prompts","name":"Coding Prompts"}
 ]
